@@ -72,15 +72,30 @@ export function SingleProductCheckout({
       String("০১২৩৪৫৬৭৮৯".indexOf(ch))
     );
 
-  const focusFieldById = (elementId: string) => {
+  const focusCustomerInfoSection = (
+    inputId: string,
+    preferSectionTop = true
+  ) => {
     if (typeof document === "undefined") return;
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+    const sectionEl = preferSectionTop
+      ? document.getElementById("enter-your-info")
+      : document.getElementById(inputId);
+    const inputEl = document.getElementById(inputId);
+    const target = sectionEl ?? inputEl;
+    if (!target) return;
+
+    target.scrollIntoView({
+      behavior: "smooth",
+      block: preferSectionTop ? "start" : "center",
+    });
+
+    if (
+      inputEl instanceof HTMLInputElement ||
+      inputEl instanceof HTMLTextAreaElement
+    ) {
       window.setTimeout(() => {
-        el.focus({ preventScroll: true });
-      }, 250);
+        inputEl.focus({ preventScroll: true });
+      }, 320);
     }
   };
 
@@ -195,7 +210,7 @@ export function SingleProductCheckout({
           ? { id: "lp-phone", msg: nextErrors.phone }
           : { id: "lp-address", msg: nextErrors.address! };
       setMobileValidationMsg(firstErrorField.msg);
-      focusFieldById(firstErrorField.id);
+      focusCustomerInfoSection(firstErrorField.id, true);
       return;
     }
 
@@ -221,7 +236,7 @@ export function SingleProductCheckout({
           data.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।";
         setSubmitError(errText);
         setMobileValidationMsg(errText);
-        focusFieldById("order-submit-error");
+        focusCustomerInfoSection("order-submit-error", false);
         return;
       }
 

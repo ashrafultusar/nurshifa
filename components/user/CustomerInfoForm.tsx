@@ -34,7 +34,10 @@ export function CustomerInfoForm({
   onChange,
 }: CustomerInfoFormProps) {
   return (
-    <div className="mt-6 lg-short:mt-4">
+    <div
+      id="enter-your-info"
+      className="mt-6 scroll-mt-24 rounded-xl transition-all lg-short:mt-4"
+    >
       <div className="flex items-center gap-2.5">
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#159758] text-white">
           <UserInputIcon className="h-[18px] w-[18px]" />

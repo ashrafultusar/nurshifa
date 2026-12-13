@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node db/seed.mjs",
+    "seed:reset": "node db/seed.mjs --reset"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
