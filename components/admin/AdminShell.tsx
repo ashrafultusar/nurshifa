@@ -146,7 +146,7 @@ export function AdminShell({
 
   return (
     <AdminShellContext.Provider value={{ notify, syncQuietly, syncKey }}>
-      <div className="flex min-h-screen flex-col bg-[#f4f6f8] text-[#212b36] lg:flex-row">
+      <div className="flex min-h-screen flex-col bg-[#f4f6f8] text-[#212b36] lg:h-dvh lg:flex-row lg:overflow-hidden">
         {/* Drawer Backdrop (Mobile & Tablet/MD) */}
         {sidebarOpen && (
           <button
@@ -157,10 +157,10 @@ export function AdminShell({
           />
         )}
 
-        {/* Left Slide-In Hamburger Drawer (< lg) + Persistent Sidebar (>= lg) */}
+        {/* Left Slide-In Hamburger Drawer (< lg) + Fixed Sidebar (>= lg) */}
         <aside
           aria-label="Admin sidebar navigation"
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col justify-between bg-[#111c18] text-white shadow-2xl transition-transform duration-300 ease-out lg:static lg:inset-y-auto lg:z-auto lg:w-68 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto lg:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col justify-between bg-[#111c18] text-white shadow-2xl transition-transform duration-300 ease-out lg:static lg:inset-y-auto lg:z-auto lg:h-full lg:w-68 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto lg:shadow-none ${
             sidebarOpen
               ? "translate-x-0"
               : "-translate-x-full pointer-events-none"
@@ -271,8 +271,8 @@ export function AdminShell({
           </div>
         </aside>
 
-        {/* Main Content */}
-        <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        {/* Scrollable Main Content */}
+        <div className="min-w-0 flex-1 p-4 sm:p-6 lg:h-full lg:overflow-y-auto lg:p-8">
           <div className="mx-auto max-w-6xl space-y-6">
             {/* Top Bar */}
             <header className="sticky top-3 z-30 flex flex-col gap-3 rounded-xl border border-[#dfe3e8] bg-white/95 px-4 py-3.5 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:static lg:z-auto lg:bg-white lg:py-4 lg:shadow-none">
