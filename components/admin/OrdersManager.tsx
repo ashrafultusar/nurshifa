@@ -355,7 +355,7 @@ export function OrdersManager({
               )}
               <div className="border-t border-[#dfe3e8] pt-2.5 flex justify-between gap-2">
                 <span className="text-[#637381]">
-                  Primal Gold ({selectedOrder.variant} × {selectedOrder.quantity})
+                  {selectedOrder.productName} ({selectedOrder.variant} × {selectedOrder.quantity})
                 </span>
                 <span className="font-semibold text-[#212b36]">
                   ৳

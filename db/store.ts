@@ -502,6 +502,7 @@ export async function createUser(input: {
   email: string;
   password: string;
   role: UserRole;
+  actorEmail?: string;
 }): Promise<SafeUser> {
   await ensureSeeded();
   const normalizedEmail = input.email.trim().toLowerCase();
@@ -523,9 +524,9 @@ export async function createUser(input: {
 
   await appendAuditLog({
     action: "REGISTER",
-    actorEmail: created.email,
-    target: created.role.toUpperCase(),
-    detail: `Registered new ${created.role} account`,
+    actorEmail: input.actorEmail ?? created.email,
+    target: created.email,
+    detail: `Created new ${created.role} account (${created.email})`,
     severity: created.role === "admin" ? "warning" : "info",
   });
 

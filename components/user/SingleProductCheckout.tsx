@@ -57,12 +57,32 @@ export function SingleProductCheckout({
   });
   const [errors, setErrors] = useState<CustomerFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [mobileValidationMsg, setMobileValidationMsg] = useState<string | null>(
+    null
+  );
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(
     null
   );
   const deviceTokenRef = useRef<string>("");
   const initiatedCheckoutRef = useRef(false);
+
+  const convertBanglaDigits = (raw: string): string =>
+    raw.replace(/[০-৯]/g, (ch) =>
+      String("০১২৩৪৫৬৭৮৯".indexOf(ch))
+    );
+
+  const focusFieldById = (elementId: string) => {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+      window.setTimeout(() => {
+        el.focus({ preventScroll: true });
+      }, 250);
+    }
+  };
 
   const selectedVariant: ProductVariant =
     product.variants.find((v) => v.id === selectedVariantId && v.inStock) ??
@@ -133,6 +153,7 @@ export function SingleProductCheckout({
     }
     setFormValues((prev) => ({ ...prev, [field]: value }));
     setSubmitError(null);
+    setMobileValidationMsg(null);
     if (
       field !== "customerNote" &&
       field !== "website" &&
@@ -142,15 +163,21 @@ export function SingleProductCheckout({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitCheckout = async () => {
     if (isSubmitting) return;
+
+    if (!selectedVariant.inStock) {
+      const msg = "এই সাইজটি বর্তমানে স্টকে নেই। অনুগ্রহ করে অন্য সাইজ নির্বাচন করুন।";
+      setSubmitError(msg);
+      setMobileValidationMsg(msg);
+      return;
+    }
 
     const nextErrors: CustomerFormErrors = {};
     if (!formValues.fullName.trim()) {
       nextErrors.fullName = "অনুগ্রহ করে আপনার নাম লিখুন";
     }
-    const cleanPhone = formValues.phone.replace(/[\s-]/g, "");
+    const cleanPhone = convertBanglaDigits(formValues.phone).replace(/[\s-]/g, "");
     if (!cleanPhone) {
       nextErrors.phone = "অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন";
     } else if (!/^(\+?88)?01[3-9]\d{8}$/.test(cleanPhone)) {
@@ -162,16 +189,24 @@ export function SingleProductCheckout({
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      const firstErrorField = nextErrors.fullName
+        ? { id: "lp-fullName", msg: nextErrors.fullName }
+        : nextErrors.phone
+          ? { id: "lp-phone", msg: nextErrors.phone }
+          : { id: "lp-address", msg: nextErrors.address! };
+      setMobileValidationMsg(firstErrorField.msg);
+      focusFieldById(firstErrorField.id);
       return;
     }
 
     setIsSubmitting(true);
     setSubmitError(null);
+    setMobileValidationMsg(null);
 
     try {
       const data = await placeOrderAction({
         customerName: formValues.fullName.trim(),
-        phone: formValues.phone.trim(),
+        phone: cleanPhone,
         address: formValues.address.trim(),
         notes: formValues.customerNote.trim(),
         variantId: selectedVariant.id,
@@ -182,9 +217,11 @@ export function SingleProductCheckout({
       });
 
       if (!data.ok || !data.order) {
-        setSubmitError(
-          data.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।"
-        );
+        const errText =
+          data.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।";
+        setSubmitError(errText);
+        setMobileValidationMsg(errText);
+        focusFieldById("order-submit-error");
         return;
       }
 
@@ -199,7 +236,7 @@ export function SingleProductCheckout({
       setSubmittedOrder({
         orderNumber: data.order.id,
         customerName: formValues.fullName.trim(),
-        phone: formValues.phone.trim(),
+        phone: cleanPhone,
         address: formValues.address.trim(),
         notes: formValues.customerNote.trim(),
         productName: product.name,
@@ -212,10 +249,17 @@ export function SingleProductCheckout({
         total: data.order.total,
       });
     } catch {
-      setSubmitError("নেটওয়ার্ক সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।");
+      const errText = "নেটওয়ার্ক সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।";
+      setSubmitError(errText);
+      setMobileValidationMsg(errText);
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void submitCheckout();
   };
 
   return (
@@ -361,7 +405,11 @@ export function SingleProductCheckout({
                 </div>
 
                 {submitError && (
-                  <p className="mt-4 rounded-lg border border-[#ff4842]/30 bg-[#ff4842]/10 px-3 py-2 text-[12px] font-medium text-[#b71d18]">
+                  <p
+                    id="order-submit-error"
+                    role="alert"
+                    className="mt-4 rounded-lg border border-[#ff4842]/30 bg-[#ff4842]/10 px-3 py-2 text-[12px] font-medium text-[#b71d18]"
+                  >
                     {submitError}
                   </p>
                 )}
@@ -369,12 +417,16 @@ export function SingleProductCheckout({
                 {/* Desktop Submit CTA */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !selectedVariant.inStock}
                   className="shadow-lp-button btn-shake mt-8 hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[32px] bg-[#159758] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70 lg:inline-flex"
                 >
                   <ShoppingBagIcon className="h-5 w-5" />
                   <span>
-                    {isSubmitting ? "প্রসেস হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
+                    {isSubmitting
+                      ? "প্রসেস হচ্ছে..."
+                      : !selectedVariant.inStock
+                        ? "স্টক শেষ"
+                        : "অর্ডার কনফার্ম করুন"}
                   </span>
                 </button>
               </div>
@@ -392,23 +444,49 @@ export function SingleProductCheckout({
       </div>
 
       {/* Mobile Sticky Bottom Checkout Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-[#dfe3e8] bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(33,43,54,0.08)] lg:hidden">
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-[14px] font-medium text-[#212b36]">Total:</span>
-          <span className="text-[18px] font-bold text-[#159758]">
-            ৳{totalPrice.toLocaleString("en-US")}
-          </span>
-        </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe3e8] bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(33,43,54,0.08)] lg:hidden">
+        {mobileValidationMsg && (
+          <div
+            role="alert"
+            className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[#ff4842]/30 bg-[#ff4842]/10 px-3 py-1.5 text-[12px] font-semibold text-[#b71d18]"
+          >
+            <span>{mobileValidationMsg}</span>
+            <button
+              type="button"
+              onClick={() => setMobileValidationMsg(null)}
+              aria-label="Dismiss error"
+              className="shrink-0 font-bold"
+            >
+              ×
+            </button>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[14px] font-medium text-[#212b36]">
+              Total:
+            </span>
+            <span className="text-[18px] font-bold text-[#159758]">
+              ৳{totalPrice.toLocaleString("en-US")}
+            </span>
+          </div>
 
-        <button
-          type="submit"
-          form="order-form"
-          disabled={isSubmitting}
-          className="shadow-lp-button btn-shake inline-flex h-11 flex-1 max-w-[225px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#159758] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:opacity-70"
-        >
-          <ShoppingBagIcon className="h-5 w-5" />
-          <span>{isSubmitting ? "প্রসেস হচ্ছে..." : "অর্ডার কনফার্ম করুন"}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => void submitCheckout()}
+            disabled={isSubmitting || !selectedVariant.inStock}
+            className="shadow-lp-button btn-shake inline-flex h-11 flex-1 max-w-[225px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#159758] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            <ShoppingBagIcon className="h-5 w-5" />
+            <span>
+              {isSubmitting
+                ? "প্রসেস হচ্ছে..."
+                : !selectedVariant.inStock
+                  ? "স্টক শেষ"
+                  : "অর্ডার কনফার্ম করুন"}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Floating Support Chat Bubble (Desktop) */}
