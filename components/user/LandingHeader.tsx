@@ -71,7 +71,7 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
                 key={signal.id}
                 className={`${
                   signal.xlOnly ? "hidden xl:flex" : "flex"
-                } items-center gap-2 text-[14px] font-semibold text-[#212b36]`}
+                } items-center gap-2 text-[14px] font-semibold text-[#212b36] lg:text-[15px]`}
               >
                 {renderTrustIcon(signal.id)}
                 <span className="whitespace-nowrap">{signal.label}</span>
@@ -86,10 +86,10 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
         >
           <PhoneOutlineIcon className="h-5 w-5 text-[#159758]" />
           <div className="flex flex-col leading-tight">
-            <span className="text-[12px] font-normal text-[#212b36]">
+            <span className="text-[12px] font-normal text-[#212b36] lg:text-[13px]">
               Order Now
             </span>
-            <span className="text-[14px] font-bold text-[#159758] group-hover:text-[#007b55]">
+            <span className="text-[14px] font-bold text-[#159758] group-hover:text-[#007b55] lg:text-[15px]">
               {hotlineDisplay}
             </span>
           </div>

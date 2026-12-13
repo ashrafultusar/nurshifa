@@ -28,29 +28,29 @@ export function ProductDescriptionCard({
           <LeafIcon className="h-[18px] w-[18px]" />
         </span>
         <div>
-          <h2 className="ff-georgia text-[16px] font-bold text-[#212b36] lg:text-[18px]">
+          <h2 className="ff-georgia text-[16px] font-bold text-[#212b36] lg:text-[20px]">
             প্রোডাক্ট সম্পর্কে বিস্তারিত
           </h2>
-          <p className="text-[11px] font-medium text-[#637381]">
+          <p className="text-[11px] font-medium text-[#637381] lg:text-[12px]">
             100% Pure Natural &amp; Herbal Superfood Blend
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-[14px] leading-[22px] text-[#637381]">
+      <p className="mt-4 text-[14px] leading-[22px] text-[#637381] lg:text-[15.5px] lg:leading-[25px]">
         {description}
       </p>
 
       {highlights.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-[13px] font-bold text-[#212b36]">
+          <h3 className="text-[13px] font-bold text-[#212b36] lg:text-[15px]">
             কেন {shortProductTitle} সেরা?
           </h3>
           <ul className="mt-2.5 space-y-2">
             {highlights.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 text-[13px] leading-[20px] text-[#212b36]"
+                className="flex items-start gap-2.5 text-[13px] leading-[20px] text-[#212b36] lg:text-[14.5px] lg:leading-[22px]"
               >
                 <span className="mt-0.5 shrink-0">
                   <CheckBadgeIcon size="sm" />
@@ -64,10 +64,10 @@ export function ProductDescriptionCard({
 
       {howToUse && (
         <div className="mt-4 rounded-xl border border-[#159758]/20 bg-[#f1f9f3] p-3.5">
-          <p className="text-[12px] font-bold text-[#007b55]">
+          <p className="text-[12px] font-bold text-[#007b55] lg:text-[13px]">
             খাওয়ার নিয়ম (How to Use)
           </p>
-          <p className="mt-1 text-[13px] leading-[20px] text-[#212b36]">
+          <p className="mt-1 text-[13px] leading-[20px] text-[#212b36] lg:text-[14.5px] lg:leading-[22px]">
             {howToUse}
           </p>
         </div>

@@ -2,14 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { auth } from "@/auth";
 import {
+  appendAuditLog,
   createOrder,
   deleteOrderById,
-  getDeliveryAreas,
-  getSingleProduct,
   OrderRecord,
   OrderStatus,
+  recordBlockedOrderAttempt,
   updateOrderStatus,
 } from "@/db/store";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@/lib/device-fingerprint";
 import { evaluateFakeOrder } from "@/lib/fake-order-guard";
 import { sendMetaCapiPurchase } from "@/lib/meta-capi";
+import { getCachedGuardSettings, getCachedStorefrontData } from "@/lib/queries";
 import { sanitizeText } from "@/lib/validation";
 
 const ALLOWED_STATUSES: OrderStatus[] = [
@@ -67,7 +69,28 @@ export async function placeOrderAction(input: {
       return { ok: false, error: "Quantity must be between 1 and 20." };
     }
 
-    const [reqHeaders, reqCookies] = await Promise.all([headers(), cookies()]);
+    // Parallelize request context + in-memory cached storefront & guard settings
+    const [reqHeaders, reqCookies, storefront, settings] = await Promise.all([
+      headers(),
+      cookies(),
+      getCachedStorefrontData(),
+      getCachedGuardSettings(),
+    ]);
+
+    const { product, deliveryAreas: activeAreas } = storefront;
+    const variant = product.variants.find((v) => v.id === variantId);
+    if (!variant || !variant.inStock) {
+      return { ok: false, error: "Selected variant is currently unavailable." };
+    }
+
+    const area = activeAreas.find((a) => a.id === deliveryAreaId);
+    if (!area) {
+      return {
+        ok: false,
+        error: "Selected delivery area is unavailable.",
+      };
+    }
+
     const deviceCookieValue = reqCookies.get(DEVICE_COOKIE_NAME)?.value;
 
     const guardResult = await evaluateFakeOrder({
@@ -79,6 +102,12 @@ export async function placeOrderAction(input: {
       deviceCookieValue,
       forwardedFor: reqHeaders.get("x-forwarded-for"),
       realIp: reqHeaders.get("x-real-ip"),
+      preloadedSettings: settings,
+      deferBlockedLog: (attempt) => {
+        after(async () => {
+          await recordBlockedOrderAttempt(attempt);
+        });
+      },
     });
 
     if (!guardResult.allowed) {
@@ -88,24 +117,6 @@ export async function placeOrderAction(input: {
           guardResult.userMessage ??
           "অর্ডারটি যাচাইকরণে পাস করেনি। অনুগ্রহ করে সঠিক তথ্য দিন।",
         blockedReason: guardResult.reason,
-      };
-    }
-
-    const [product, activeAreas] = await Promise.all([
-      getSingleProduct(),
-      getDeliveryAreas(true),
-    ]);
-
-    const variant = product.variants.find((v) => v.id === variantId);
-    if (!variant || !variant.inStock) {
-      return { ok: false, error: "Selected variant is currently unavailable." };
-    }
-
-    const area = activeAreas.find((a) => a.id === deliveryAreaId);
-    if (!area) {
-      return {
-        ok: false,
-        error: "Selected delivery area is unavailable.",
       };
     }
 
@@ -128,6 +139,7 @@ export async function placeOrderAction(input: {
       deliveryCharge: area.charge,
       subtotal,
       total,
+      skipAuditLog: true,
     });
 
     if (guardResult.deviceIdentity.shouldSetCookie) {
@@ -144,17 +156,30 @@ export async function placeOrderAction(input: {
       );
     }
 
-    void sendMetaCapiPurchase({
-      orderId: order.id,
-      phone: guardResult.normalizedPhone,
-      total,
-      productName: product.name,
-      variant: variant.label,
-      quantity,
-      sourceUrl: reqHeaders.get("referer") ?? undefined,
+    const referer = reqHeaders.get("referer") ?? undefined;
+    after(async () => {
+      await Promise.allSettled([
+        appendAuditLog({
+          action: "ORDER_CREATED",
+          actorEmail: guardResult.normalizedPhone,
+          target: order.id,
+          detail: `New COD order (${variant.label} × ${quantity}) • ৳${total}`,
+          severity: "info",
+        }),
+        sendMetaCapiPurchase({
+          orderId: order.id,
+          phone: guardResult.normalizedPhone,
+          total,
+          productName: product.name,
+          variant: variant.label,
+          quantity,
+          sourceUrl: referer,
+          preloadedSettings: settings,
+        }),
+      ]);
+      revalidatePath("/my-nursshifa-dashboard");
     });
 
-    revalidatePath("/my-nursshifa-dashboard");
     return { ok: true, order };
   } catch {
     return { ok: false, error: "Failed to submit order." };

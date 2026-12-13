@@ -93,10 +93,6 @@ export interface PublicTrackingConfig {
   metaPixelEnabled: boolean;
   gtmId: string;
   gtmEnabled: boolean;
-  ga4MeasurementId: string;
-  ga4Enabled: boolean;
-  tiktokPixelId: string;
-  tiktokPixelEnabled: boolean;
 }
 
 export interface AdminTrackingConfig extends PublicTrackingConfig {
@@ -414,10 +410,6 @@ function mapSettings(doc: ISiteSettingsDoc | null): AdminSettingsConfig {
     metaTestEventCode: doc?.metaTestEventCode ?? "",
     gtmId: doc?.gtmId ?? "",
     gtmEnabled: doc?.gtmEnabled ?? false,
-    ga4MeasurementId: doc?.ga4MeasurementId ?? "",
-    ga4Enabled: doc?.ga4Enabled ?? false,
-    tiktokPixelId: doc?.tiktokPixelId ?? "",
-    tiktokPixelEnabled: doc?.tiktokPixelEnabled ?? false,
     fakeOrderGuardEnabled: doc?.fakeOrderGuardEnabled ?? true,
     oneOrderPerDevice24h: doc?.oneOrderPerDevice24h ?? true,
     cooldownMinutes: doc?.cooldownMinutes ?? 15,
@@ -565,10 +557,6 @@ export async function getPublicTrackingConfig(): Promise<PublicTrackingConfig> {
     metaPixelEnabled: s.metaPixelEnabled,
     gtmId: s.gtmId,
     gtmEnabled: s.gtmEnabled,
-    ga4MeasurementId: s.ga4MeasurementId,
-    ga4Enabled: s.ga4Enabled,
-    tiktokPixelId: s.tiktokPixelId,
-    tiktokPixelEnabled: s.tiktokPixelEnabled,
   };
 }
 
@@ -629,7 +617,7 @@ export async function updateTrackingSettings(
     action: "TRACKING_UPDATED",
     actorEmail,
     target: "Pixel & GTM",
-    detail: `Updated tracking tags (Meta=${doc.metaPixelEnabled ? "ON" : "OFF"}, GTM=${doc.gtmEnabled ? "ON" : "OFF"}, GA4=${doc.ga4Enabled ? "ON" : "OFF"}, TikTok=${doc.tiktokPixelEnabled ? "ON" : "OFF"})`,
+    detail: `Updated tracking tags (Meta=${doc.metaPixelEnabled ? "ON" : "OFF"}, GTM=${doc.gtmEnabled ? "ON" : "OFF"})`,
     severity: "info",
   });
 
@@ -725,15 +713,11 @@ export async function countRecentOrdersForGuard(params: {
 }> {
   await ensureSeeded();
   const now = Date.now();
-  const cooldownDate = new Date(now - params.cooldownMinutes * 60 * 1000);
-  const last24hDate = new Date(now - 24 * 60 * 60 * 1000);
-
-  const phoneOrIpMatch: Array<Record<string, string>> = [
-    { normalizedPhone: params.normalizedPhone },
-  ];
-  if (params.ipHash) {
-    phoneOrIpMatch.push({ clientIpHash: params.ipHash });
-  }
+  const cooldownMs = params.cooldownMinutes * 60 * 1000;
+  const last24hMs = 24 * 60 * 60 * 1000;
+  const lookbackDate = new Date(now - Math.max(cooldownMs, last24hMs));
+  const cooldownCutoff = now - cooldownMs;
+  const last24hCutoff = now - last24hMs;
 
   const deviceMatchOr: Array<Record<string, string>> = [
     { normalizedPhone: params.normalizedPhone },
@@ -748,26 +732,43 @@ export async function countRecentOrdersForGuard(params: {
     deviceMatchOr.push({ clientIpHash: params.ipHash });
   }
 
-  const [cooldownHit, count24h, deviceOrderCount24h] = await Promise.all([
-    OrderModel.exists({
-      $or: deviceMatchOr,
-      status: { $ne: "Cancelled" },
-      createdAt: { $gte: cooldownDate },
-    }),
-    OrderModel.countDocuments({
-      $or: phoneOrIpMatch,
-      status: { $ne: "Cancelled" },
-      createdAt: { $gte: last24hDate },
-    }),
-    OrderModel.countDocuments({
-      $or: deviceMatchOr,
-      status: { $ne: "Cancelled" },
-      createdAt: { $gte: last24hDate },
-    }),
-  ]);
+  // Single lightweight query replaces 3 separate count/exists roundtrips
+  const hits = await OrderModel.find({
+    $or: deviceMatchOr,
+    status: { $ne: "Cancelled" },
+    createdAt: { $gte: lookbackDate },
+  })
+    .select({ createdAt: 1, normalizedPhone: 1, clientIpHash: 1 })
+    .lean<
+      Array<{
+        createdAt: Date;
+        normalizedPhone?: string;
+        clientIpHash?: string;
+      }>
+    >();
+
+  let inCooldown = false;
+  let count24h = 0;
+  let deviceOrderCount24h = 0;
+
+  for (const hit of hits) {
+    const ts = new Date(hit.createdAt).getTime();
+    if (ts >= cooldownCutoff) {
+      inCooldown = true;
+    }
+    if (ts >= last24hCutoff) {
+      deviceOrderCount24h += 1;
+      if (
+        hit.normalizedPhone === params.normalizedPhone ||
+        (params.ipHash && hit.clientIpHash === params.ipHash)
+      ) {
+        count24h += 1;
+      }
+    }
+  }
 
   return {
-    inCooldown: Boolean(cooldownHit),
+    inCooldown,
     count24h,
     deviceOrderCount24h,
   };
@@ -1014,10 +1015,11 @@ export async function createOrder(input: {
   deliveryCharge: number;
   subtotal: number;
   total: number;
+  skipAuditLog?: boolean;
 }): Promise<OrderRecord> {
   await ensureSeeded();
-  const count = await OrderModel.countDocuments();
-  const orderId = `ORD-${1043 + count}-${crypto.randomUUID().slice(0, 3).toUpperCase()}`;
+  const timeSuffix = String(1000 + (Math.floor(Date.now() / 1000) % 9000));
+  const orderId = `ORD-${timeSuffix}-${crypto.randomUUID().slice(0, 3).toUpperCase()}`;
 
   const created = await OrderModel.create({
     orderId,
@@ -1039,13 +1041,15 @@ export async function createOrder(input: {
     status: "Pending",
   });
 
-  await appendAuditLog({
-    action: "ORDER_CREATED",
-    actorEmail: input.phone,
-    target: orderId,
-    detail: `New COD order (${input.variant} × ${input.quantity}) • ৳${input.total}`,
-    severity: "info",
-  });
+  if (!input.skipAuditLog) {
+    await appendAuditLog({
+      action: "ORDER_CREATED",
+      actorEmail: input.phone,
+      target: orderId,
+      detail: `New COD order (${input.variant} × ${input.quantity}) • ৳${input.total}`,
+      severity: "info",
+    });
+  }
 
   return mapOrder(created.toObject());
 }

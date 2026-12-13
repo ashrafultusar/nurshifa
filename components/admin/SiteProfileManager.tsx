@@ -133,10 +133,10 @@ export function SiteProfileManager({
     >
       <div className="flex flex-col gap-3 border-b border-[#f4f6f8] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[17px] font-bold text-[#212b36]">
+          <h2 className="text-[19px] font-bold text-[#212b36]">
             Site Logo, Brand &amp; Contact Information
           </h2>
-          <p className="mt-0.5 text-[12px] text-[#637381]">
+          <p className="mt-0.5 text-[13.5px] text-[#637381]">
             Storefront logo, header hotline, telesales numbers, support email, office address, map link, trust badges &amp; social links — live in MongoDB &amp; SEO Schema.
           </p>
         </div>
@@ -144,7 +144,7 @@ export function SiteProfileManager({
         <button
           type="submit"
           disabled={saving}
-          className="h-10 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-5 text-[13px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
+          className="h-10.5 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-5 text-[14.5px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
         >
           {saving ? "Saving..." : "Save Logo & Contact Info"}
         </button>
@@ -154,15 +154,15 @@ export function SiteProfileManager({
       <div className="space-y-3 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-[14px] font-bold text-[#212b36]">
+            <h3 className="text-[16px] font-bold text-[#212b36]">
               Storefront Logo (Header, Footer &amp; SEO Schema)
             </h3>
-            <p className="text-[11px] text-[#637381]">
+            <p className="text-[13px] text-[#637381]">
               Upload PNG, JPG, WEBP, AVIF, or SVG (transparent PNG/SVG recommended), or reset to the built-in vector mark.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[#159758] bg-[#00ab551f] px-3.5 text-[12px] font-bold text-[#007b55] hover:bg-[#00ab5529]">
+            <label className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#159758] bg-[#00ab551f] px-4 text-[13.5px] font-bold text-[#007b55] hover:bg-[#00ab5529]">
               <span>{uploadingLogo ? "Uploading..." : "Upload New Logo"}</span>
               <input
                 type="file"
@@ -218,7 +218,7 @@ export function SiteProfileManager({
       {/* Contact & Brand Basics */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Brand / Store Name
           </label>
           <input
@@ -226,12 +226,12 @@ export function SiteProfileManager({
             required
             value={brandName}
             onChange={(e) => setBrandName(e.target.value)}
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Customer Support / Hotline Phone
           </label>
           <input
@@ -240,12 +240,12 @@ export function SiteProfileManager({
             value={hotlineDisplay}
             onChange={(e) => setHotlineDisplay(e.target.value)}
             placeholder="09613-821489 or +88017..."
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Support Email
           </label>
           <input
@@ -253,12 +253,12 @@ export function SiteProfileManager({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Telesales Numbers (Comma separated)
           </label>
           <input
@@ -266,24 +266,24 @@ export function SiteProfileManager({
             value={telesalesText}
             onChange={(e) => setTelesalesText(e.target.value)}
             placeholder="09610-952952, 09610-953953"
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Office Address
           </label>
           <input
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[12px] font-semibold text-[#212b36]">
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Google Maps URL (Optional — auto-built from address if blank)
           </label>
           <input
@@ -291,7 +291,7 @@ export function SiteProfileManager({
             value={addressHref}
             onChange={(e) => setAddressHref(e.target.value)}
             placeholder="https://maps.google.com/?q=..."
-            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
       </div>

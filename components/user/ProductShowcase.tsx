@@ -20,14 +20,14 @@ export function ProductShowcase({
   const activeSrc = gallery[safeIndex] ?? image;
 
   return (
-    <div className="order-1 w-full px-4 pt-3 sm:px-6 lg:col-start-1 lg:row-start-1 lg:max-w-[536px] lg:p-0">
+    <div className="order-1 mx-auto w-full max-w-[390px] px-4 pt-3 sm:max-w-[460px] sm:px-0 md:max-w-[500px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[536px] lg:p-0">
       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#dfe3e8] bg-white shadow-sm lg:shadow-lp-card">
         <Image
           src={activeSrc}
           alt={name}
           fill
           preload
-          sizes="(max-width: 991px) calc(100vw - 32px), 536px"
+          sizes="(max-width: 639px) 390px, (max-width: 1023px) 500px, 536px"
           className="object-contain transition-opacity duration-200"
         />
 

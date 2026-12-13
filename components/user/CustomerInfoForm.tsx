@@ -42,7 +42,7 @@ export function CustomerInfoForm({
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#159758] text-white">
           <UserInputIcon className="h-[18px] w-[18px]" />
         </span>
-        <h2 className="text-[16px] font-semibold text-[#212b36]">
+        <h2 className="text-[16px] font-semibold text-[#212b36] lg:text-[18px]">
           Enter your information
         </h2>
       </div>
@@ -67,7 +67,7 @@ export function CustomerInfoForm({
           <div className="relative">
             <label
               htmlFor="lp-fullName"
-              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500"
+              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500 lg:text-[13px]"
             >
               Full Name <span className="text-[#ff4842]">*</span>
             </label>
@@ -87,7 +87,7 @@ export function CustomerInfoForm({
                 value={values.fullName}
                 onChange={(e) => onChange("fullName", e.target.value)}
                 placeholder="আপনার নাম লিখুন...."
-                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none"
+                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none lg:text-[15px]"
               />
             </div>
           </div>
@@ -103,7 +103,7 @@ export function CustomerInfoForm({
           <div className="relative">
             <label
               htmlFor="lp-phone"
-              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500"
+              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500 lg:text-[13px]"
             >
               Phone Number <span className="text-[#ff4842]">*</span>
             </label>
@@ -124,7 +124,7 @@ export function CustomerInfoForm({
                 value={values.phone}
                 onChange={(e) => onChange("phone", e.target.value)}
                 placeholder="01xxxxxxxxx"
-                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none"
+                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none lg:text-[15px]"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export function CustomerInfoForm({
           <div className="relative">
             <label
               htmlFor="lp-address"
-              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500"
+              className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 text-[12px] leading-none font-medium text-neutral-500 lg:text-[13px]"
             >
               Address <span className="text-[#ff4842]">*</span>
             </label>
@@ -158,7 +158,7 @@ export function CustomerInfoForm({
                 value={values.address}
                 onChange={(e) => onChange("address", e.target.value)}
                 placeholder="আপনার ঠিকানা লিখুন...."
-                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none"
+                className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none lg:text-[15px]"
               />
             </div>
           </div>
@@ -173,8 +173,8 @@ export function CustomerInfoForm({
             htmlFor="lp-customerNote"
             className="pointer-events-none absolute -top-2 left-3 z-10 bg-white px-1 leading-none font-medium text-neutral-500"
           >
-            <span className="text-[12px]">Order Notes</span>{" "}
-            <span className="text-[10px]">(Optional)</span>
+            <span className="text-[12px] lg:text-[13px]">Order Notes</span>{" "}
+            <span className="text-[10px] lg:text-[11px]">(Optional)</span>
           </label>
           <div className="flex min-h-[63px] items-start gap-2.5 rounded-lg border border-neutral-500 bg-white px-3.5 py-3 transition-shadow focus-within:border-[#159758] focus-within:ring-4 focus-within:ring-[#159758]/12">
             <NotePencilIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
@@ -185,7 +185,7 @@ export function CustomerInfoForm({
               value={values.customerNote}
               onChange={(e) => onChange("customerNote", e.target.value)}
               placeholder="Share your notes"
-              className="w-full resize-none bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none"
+              className="w-full resize-none bg-transparent text-[14px] text-[#212b36] placeholder:text-neutral-400 focus:outline-none lg:text-[15px]"
             />
           </div>
         </div>

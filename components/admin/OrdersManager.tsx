@@ -157,7 +157,7 @@ export function OrdersManager({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by Order ID, customer name, phone, or address..."
-            className="h-10 w-full rounded-lg border border-[#dfe3e8] bg-[#f9fafb] px-3.5 text-[13px] text-[#212b36] placeholder:text-[#919eab] focus:border-[#159758] focus:bg-white focus:outline-none sm:max-w-xs"
+            className="h-10.5 w-full rounded-lg border border-[#dfe3e8] bg-[#f9fafb] px-3.5 text-[14.5px] text-[#212b36] placeholder:text-[#919eab] focus:border-[#159758] focus:bg-white focus:outline-none sm:max-w-xs"
           />
           <div className="flex flex-wrap gap-1.5">
             {ALL_STATUSES.map((st) => {
@@ -167,7 +167,7 @@ export function OrdersManager({
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors ${
                     active
                       ? "bg-[#159758] text-white"
                       : "bg-[#f4f6f8] text-[#637381] hover:bg-[#e9edf0] hover:text-[#212b36]"
@@ -183,7 +183,7 @@ export function OrdersManager({
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#dfe3e8] bg-white px-4 text-[13px] font-semibold text-[#212b36] transition-colors hover:bg-[#f4f6f8]"
+          className="inline-flex h-10.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#dfe3e8] bg-white px-4 text-[14px] font-semibold text-[#212b36] transition-colors hover:bg-[#f4f6f8]"
         >
           Export CSV ({filteredOrders.length})
         </button>
@@ -192,16 +192,16 @@ export function OrdersManager({
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead className="bg-[#f4f6f8] text-[#637381]">
+          <table className="w-full text-left text-[14.5px]">
+            <thead className="bg-[#f4f6f8] text-[13px] text-[#637381]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Order</th>
-                <th className="px-4 py-3 font-semibold">Customer</th>
-                <th className="px-4 py-3 font-semibold">Item</th>
-                <th className="px-4 py-3 font-semibold">Delivery</th>
-                <th className="px-4 py-3 font-semibold">Total</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3.5 font-semibold">Order</th>
+                <th className="px-4 py-3.5 font-semibold">Customer</th>
+                <th className="px-4 py-3.5 font-semibold">Item</th>
+                <th className="px-4 py-3.5 font-semibold">Delivery</th>
+                <th className="px-4 py-3.5 font-semibold">Total</th>
+                <th className="px-4 py-3.5 font-semibold">Status</th>
+                <th className="px-4 py-3.5 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#dfe3e8]">
@@ -209,7 +209,7 @@ export function OrdersManager({
                 <tr>
                   <td
                     colSpan={7}
-                    className="px-4 py-10 text-center text-[13px] text-[#637381]"
+                    className="px-4 py-10 text-center text-[14.5px] text-[#637381]"
                   >
                     No matching orders found.
                   </td>
@@ -219,7 +219,7 @@ export function OrdersManager({
                   <tr key={order.id} className="hover:bg-[#f9fafb]">
                     <td className="px-4 py-3.5 align-top">
                       <div className="font-bold text-[#212b36]">{order.id}</div>
-                      <div className="text-[11px] text-[#919eab]">
+                      <div className="text-[12.5px] text-[#919eab]">
                         {order.createdAt}
                       </div>
                     </td>
@@ -227,10 +227,10 @@ export function OrdersManager({
                       <div className="font-semibold text-[#212b36]">
                         {order.customerName}
                       </div>
-                      <div className="text-[12px] text-[#637381]">
+                      <div className="text-[13.5px] text-[#637381]">
                         {order.phone}
                       </div>
-                      <div className="mt-0.5 max-w-[220px] truncate text-[11px] text-[#919eab]">
+                      <div className="mt-0.5 max-w-[220px] truncate text-[12.5px] text-[#919eab]">
                         {order.address}
                       </div>
                     </td>
@@ -245,7 +245,7 @@ export function OrdersManager({
                     </td>
                     <td className="px-4 py-3.5 align-top">
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${
                           ORDER_STATUS_BADGE[order.status]
                         }`}
                       >

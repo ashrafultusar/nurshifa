@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getAdminSettings } from "@/db/store";
+import { AdminSettingsConfig, getAdminSettings } from "@/db/store";
 
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
@@ -13,9 +13,10 @@ export async function sendMetaCapiPurchase(input: {
   variant: string;
   quantity: number;
   sourceUrl?: string;
+  preloadedSettings?: AdminSettingsConfig;
 }): Promise<void> {
   try {
-    const settings = await getAdminSettings();
+    const settings = input.preloadedSettings ?? (await getAdminSettings());
     if (
       !settings.metaPixelEnabled ||
       !settings.metaPixelId ||
