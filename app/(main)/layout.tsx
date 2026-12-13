@@ -1,11 +1,13 @@
-import React from 'react';
+import React from "react";
 
-const layout = () => {
-    return (
-        <div>
-            
-        </div>
-    );
-};
-
-export default layout;
+export default function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f1f9f3] text-[#212b36]">
+      {children}
+    </div>
+  );
+}

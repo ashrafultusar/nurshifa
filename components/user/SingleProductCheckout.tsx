@@ -1,0 +1,441 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { placeOrderAction } from "@/action/order.actions";
+import {
+  DeliveryArea,
+  ProductVariant,
+  SingleProduct,
+  SITE_CONFIG,
+} from "@/data/product";
+import type { PublicTrackingConfig, SiteProfileConfig } from "@/db/store";
+import {
+  CustomerFormErrors,
+  CustomerFormValues,
+  CustomerInfoForm,
+} from "./CustomerInfoForm";
+import { DeliveryAreaSelector } from "./DeliveryAreaSelector";
+import {
+  ChatBubbleIcon,
+  CheckBadgeIcon,
+  ShoppingBagIcon,
+} from "./Icons";
+import { OrderSummaryCard } from "./OrderSummaryCard";
+import { OrderSuccessModal, SubmittedOrder } from "./OrderSuccessModal";
+import { ProductDescriptionCard } from "./ProductDescriptionCard";
+import { ProductShowcase } from "./ProductShowcase";
+import { TrackingScripts, trackStorefrontEvent } from "./TrackingScripts";
+
+interface SingleProductCheckoutProps {
+  product: SingleProduct;
+  deliveryAreas: DeliveryArea[];
+  trackingConfig?: PublicTrackingConfig;
+  siteConfig?: SiteProfileConfig;
+}
+
+export function SingleProductCheckout({
+  product,
+  deliveryAreas,
+  trackingConfig,
+  siteConfig,
+}: SingleProductCheckoutProps) {
+  const defaultVariant =
+    product.variants.find((v) => v.inStock) ?? product.variants[0];
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(
+    defaultVariant.id
+  );
+  const [quantity, setQuantity] = useState<number>(1);
+  const [selectedAreaId, setSelectedAreaId] = useState<DeliveryArea["id"]>(
+    deliveryAreas[0]?.id ?? "inside-dhaka"
+  );
+  const [formValues, setFormValues] = useState<CustomerFormValues>({
+    fullName: "",
+    phone: "",
+    address: "",
+    customerNote: "",
+    website: "",
+  });
+  const [errors, setErrors] = useState<CustomerFormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(
+    null
+  );
+  const deviceTokenRef = useRef<string>("");
+  const initiatedCheckoutRef = useRef(false);
+
+  const selectedVariant: ProductVariant =
+    product.variants.find((v) => v.id === selectedVariantId && v.inStock) ??
+    product.variants.find((v) => v.id === selectedVariantId) ??
+    product.variants.find((v) => v.inStock) ??
+    product.variants[0];
+
+  const selectedArea: DeliveryArea =
+    deliveryAreas.find((a) => a.id === selectedAreaId) ?? deliveryAreas[0];
+
+  const hotlineDisplay =
+    siteConfig?.hotlineDisplay ?? SITE_CONFIG.hotlineDisplay;
+  const hotlineHref = siteConfig?.hotlineHref ?? SITE_CONFIG.hotlineHref;
+
+  const resolveClientDeviceToken = (): string => {
+    if (deviceTokenRef.current) return deviceTokenRef.current;
+    try {
+      const storageKey = "nurshifa_device_token";
+      let token = window.localStorage.getItem(storageKey) ?? "";
+      if (!token) {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "bd";
+        const screenSig = `${window.screen?.width ?? 0}x${window.screen?.height ?? 0}`;
+        const rand =
+          typeof window.crypto?.randomUUID === "function"
+            ? window.crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        token = `${rand}:${screenSig}:${tz}`;
+        window.localStorage.setItem(storageKey, token);
+      }
+      deviceTokenRef.current = token;
+      return token;
+    } catch {
+      return "";
+    }
+  };
+
+  useEffect(() => {
+    resolveClientDeviceToken();
+    trackStorefrontEvent("ViewContent", {
+      contentName: product.name,
+      variant: selectedVariant.label,
+      value: selectedVariant.price,
+      quantity: 1,
+    });
+    // Fire initial ViewContent once on storefront load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const savings = Math.max(
+    0,
+    selectedVariant.originalPrice - selectedVariant.price
+  );
+  const subtotal = selectedVariant.price * quantity;
+  const totalPrice = subtotal + selectedArea.charge;
+
+  const handleFieldChange = (
+    field: keyof CustomerFormValues,
+    value: string
+  ) => {
+    if (!initiatedCheckoutRef.current && field !== "website" && value.trim()) {
+      initiatedCheckoutRef.current = true;
+      trackStorefrontEvent("InitiateCheckout", {
+        contentName: product.name,
+        variant: selectedVariant.label,
+        value: totalPrice,
+        quantity,
+      });
+    }
+    setFormValues((prev) => ({ ...prev, [field]: value }));
+    setSubmitError(null);
+    if (
+      field !== "customerNote" &&
+      field !== "website" &&
+      errors[field]
+    ) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const nextErrors: CustomerFormErrors = {};
+    if (!formValues.fullName.trim()) {
+      nextErrors.fullName = "অনুগ্রহ করে আপনার নাম লিখুন";
+    }
+    const cleanPhone = formValues.phone.replace(/[\s-]/g, "");
+    if (!cleanPhone) {
+      nextErrors.phone = "অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন";
+    } else if (!/^(\+?88)?01[3-9]\d{8}$/.test(cleanPhone)) {
+      nextErrors.phone = "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01xxxxxxxxx)";
+    }
+    if (!formValues.address.trim()) {
+      nextErrors.address = "অনুগ্রহ করে আপনার ডেলিভারি ঠিকানা লিখুন";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const data = await placeOrderAction({
+        customerName: formValues.fullName.trim(),
+        phone: formValues.phone.trim(),
+        address: formValues.address.trim(),
+        notes: formValues.customerNote.trim(),
+        variantId: selectedVariant.id,
+        quantity,
+        deliveryAreaId: selectedArea.id,
+        website: formValues.website ?? "",
+        deviceToken: resolveClientDeviceToken(),
+      });
+
+      if (!data.ok || !data.order) {
+        setSubmitError(
+          data.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।"
+        );
+        return;
+      }
+
+      trackStorefrontEvent("Purchase", {
+        eventId: data.order.id,
+        contentName: product.name,
+        variant: selectedVariant.label,
+        value: data.order.total,
+        quantity,
+      });
+
+      setSubmittedOrder({
+        orderNumber: data.order.id,
+        customerName: formValues.fullName.trim(),
+        phone: formValues.phone.trim(),
+        address: formValues.address.trim(),
+        notes: formValues.customerNote.trim(),
+        productName: product.name,
+        variantLabel: selectedVariant.label,
+        quantity,
+        deliveryLabel: selectedArea.label,
+        deliveryEstimate: selectedArea.estimatedDays,
+        deliveryCharge: data.order.deliveryCharge ?? selectedArea.charge,
+        subtotal: data.order.subtotal ?? subtotal,
+        total: data.order.total,
+      });
+    } catch {
+      setSubmitError("নেটওয়ার্ক সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="w-full flex-1 bg-[#f1f9f3]">
+      {trackingConfig && <TrackingScripts config={trackingConfig} />}
+      <div className="mx-auto max-w-[1440px] lg:pt-6 lg:pr-6 lg:pb-16 lg:pl-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(620px,3fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-5">
+          {/* Left Column Row 1: Square Product Image / Gallery */}
+          <ProductShowcase
+            image={product.image}
+            images={product.images}
+            name={product.name}
+          />
+
+          {/* Right Column (Spans Rows 1-2): Checkout Card */}
+          <section className="relative order-2 -mt-4 rounded-t-2xl bg-white px-4 pt-6 pb-8 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:rounded-2xl lg:p-7 lg:shadow-lp-card">
+            <form
+              id="order-form"
+              noValidate
+              onSubmit={handleSubmit}
+              className="flex flex-col gap-7 md:flex-row md:gap-7"
+            >
+              {/* Form Left: Product Info, Variant, Qty & Customer Info */}
+              <div className="md:flex-1">
+                <h1 className="ff-georgia text-[18px] leading-[28px] font-bold text-[#212b36] md:text-[24px] md:leading-[34px] lg:text-[26px] lg:leading-[36px] xl:text-[32px] xl:leading-[44px]">
+                  {product.name}
+                </h1>
+
+                <p className="mt-2 text-[14px] leading-[22px] font-bold text-[#212b36]">
+                  {product.subtitle}
+                </p>
+
+                {/* Price Row */}
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="text-[24px] leading-[36px] font-bold text-[#159758] lg:text-[28px] lg:leading-[40px]">
+                    ৳{selectedVariant.price.toLocaleString("en-US")}
+                  </span>
+                  <span className="text-[12px] leading-[18px] text-[#919eab] line-through lg:text-[16px] lg:leading-[24px]">
+                    ৳{selectedVariant.originalPrice.toLocaleString("en-US")}
+                  </span>
+                  {savings > 0 && (
+                    <span className="rounded-md bg-[#00ab5529] px-2 py-0.5 text-[12px] leading-[18px] font-bold text-[#007b55]">
+                      Save ৳{savings.toLocaleString("en-US")}
+                    </span>
+                  )}
+                </div>
+
+                {/* Select Size */}
+                <div className="mt-5">
+                  <h2 className="text-[14px] font-semibold text-[#212b36]">
+                    Select Size
+                  </h2>
+                  <div
+                    role="radiogroup"
+                    aria-label="Select Size"
+                    className="mt-2.5 flex flex-wrap gap-3"
+                  >
+                    {product.variants.map((variant) => {
+                      const isSelected = variant.id === selectedVariant.id;
+                      const outOfStock = !variant.inStock;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          disabled={outOfStock}
+                          onClick={() => setSelectedVariantId(variant.id)}
+                          className={`relative h-8 min-w-[74px] rounded-lg border px-[18px] text-[12px] font-bold transition-all ${
+                            outOfStock
+                              ? "cursor-not-allowed border-[#ff4842]/30 bg-[#ff4842]/10 text-[#b71d18] opacity-75"
+                              : isSelected
+                                ? "cursor-pointer border-[#159758] bg-[#00ab5529] text-[#159758]"
+                                : "cursor-pointer border-[rgba(145,158,171,0.48)] bg-white text-[#212b36] hover:border-[#212b36]"
+                          }`}
+                        >
+                          {variant.label}
+                          {outOfStock ? " (Out)" : ""}
+                          {isSelected && !outOfStock && (
+                            <span className="absolute -top-1.5 -right-1.5">
+                              <CheckBadgeIcon size="sm" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quantity Stepper */}
+                <div className="mt-4 flex h-[50px] items-center justify-between rounded-lg border border-[rgba(145,158,171,0.32)] bg-white px-4 lg:h-[54px]">
+                  <span className="text-[14px] font-semibold text-[#212b36]">
+                    Quantity
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      disabled={quantity <= 1}
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="shadow-qty-btn inline-flex h-[34px] w-9 cursor-pointer items-center justify-center rounded-md bg-white text-[18px] font-semibold text-[#212b36] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      −
+                    </button>
+                    <span className="w-7 text-center text-[15px] font-bold text-[#159758]">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                      className="shadow-qty-btn inline-flex h-[34px] w-9 cursor-pointer items-center justify-center rounded-md bg-white text-[18px] font-semibold text-[#159758] transition-colors hover:bg-[#f1f9f3]"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {/* Customer Info Fields */}
+                <CustomerInfoForm
+                  values={formValues}
+                  errors={errors}
+                  onChange={handleFieldChange}
+                />
+              </div>
+
+              {/* Form Right: Delivery Area, Order Summary & Confirm CTA */}
+              <div className="flex flex-col md:w-2/5 md:min-w-[270px]">
+                <DeliveryAreaSelector
+                  areas={deliveryAreas}
+                  selectedAreaId={selectedArea.id}
+                  onSelect={setSelectedAreaId}
+                />
+
+                <div className="mt-5">
+                  <OrderSummaryCard
+                    productName={product.name}
+                    productImage={product.image}
+                    variant={selectedVariant}
+                    quantity={quantity}
+                    deliveryCharge={selectedArea.charge}
+                  />
+                </div>
+
+                {submitError && (
+                  <p className="mt-4 rounded-lg border border-[#ff4842]/30 bg-[#ff4842]/10 px-3 py-2 text-[12px] font-medium text-[#b71d18]">
+                    {submitError}
+                  </p>
+                )}
+
+                {/* Desktop Submit CTA */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="shadow-lp-button btn-shake mt-8 hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[32px] bg-[#159758] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70 lg:inline-flex"
+                >
+                  <ShoppingBagIcon className="h-5 w-5" />
+                  <span>
+                    {isSubmitting ? "প্রসেস হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {/* Left Column Row 2 (Desktop) / Below Checkout (Mobile): Product Description */}
+          <ProductDescriptionCard
+            description={product.description}
+            highlights={product.highlights}
+            howToUse={product.howToUse}
+          />
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Checkout Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-[#dfe3e8] bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(33,43,54,0.08)] lg:hidden">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[14px] font-medium text-[#212b36]">Total:</span>
+          <span className="text-[18px] font-bold text-[#159758]">
+            ৳{totalPrice.toLocaleString("en-US")}
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          form="order-form"
+          disabled={isSubmitting}
+          className="shadow-lp-button btn-shake inline-flex h-11 flex-1 max-w-[225px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#159758] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:opacity-70"
+        >
+          <ShoppingBagIcon className="h-5 w-5" />
+          <span>{isSubmitting ? "প্রসেস হচ্ছে..." : "অর্ডার কনফার্ম করুন"}</span>
+        </button>
+      </div>
+
+      {/* Floating Support Chat Bubble (Desktop) */}
+      <a
+        href={hotlineHref}
+        aria-label="Customer support hotline"
+        title={`Call ${hotlineDisplay}`}
+        className="fixed right-5 bottom-5 z-30 hidden h-13 w-13 items-center justify-center rounded-full bg-[#159758] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#007b55] lg:inline-flex"
+      >
+        <ChatBubbleIcon className="h-6 w-6" />
+      </a>
+
+      {/* Order Confirmation Modal */}
+      <OrderSuccessModal
+        order={submittedOrder}
+        hotlineHref={hotlineHref}
+        onClose={() => {
+          setSubmittedOrder(null);
+          setFormValues({
+            fullName: "",
+            phone: "",
+            address: "",
+            customerNote: "",
+            website: "",
+          });
+          setQuantity(1);
+        }}
+      />
+    </main>
+  );
+}

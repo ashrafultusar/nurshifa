@@ -1,0 +1,100 @@
+import React from "react";
+import Image from "next/image";
+import { ProductVariant } from "@/data/product";
+
+interface OrderSummaryCardProps {
+  productName: string;
+  productImage: string;
+  variant: ProductVariant;
+  quantity: number;
+  deliveryCharge: number;
+}
+
+function formatTk(amount: number): string {
+  return `৳${amount.toLocaleString("en-US")}`;
+}
+
+export function OrderSummaryCard({
+  productName,
+  productImage,
+  variant,
+  quantity,
+  deliveryCharge,
+}: OrderSummaryCardProps) {
+  const subtotal = variant.price * quantity;
+  const totalPrice = subtotal + deliveryCharge;
+
+  return (
+    <div>
+      <div className="rounded-xl border border-[#dfe3e8] bg-white p-5 lg-short:p-4">
+        {/* Product Line Item */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] border border-[#dfe3e8] bg-[#f7f8e8]">
+              <Image
+                src={productImage}
+                alt={productName}
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="line-clamp-2 text-[14px] leading-[20px] font-semibold text-[#212b36]">
+                {productName}
+              </p>
+              <p className="mt-0.5 text-[12px] leading-[18px] font-medium text-[#159758]">
+                {variant.label} | {quantity}x
+              </p>
+            </div>
+          </div>
+
+          <span className="shrink-0 text-[14px] leading-[20px] font-semibold text-[#212b36]">
+            {formatTk(subtotal)}
+          </span>
+        </div>
+
+        {/* Breakdown */}
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[#919eab]">Subtotal</span>
+            <span className="text-[14px] font-semibold text-[#212b36]">
+              {formatTk(subtotal)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[#919eab]">Delivery Charge</span>
+            <span className="text-[14px] font-semibold text-[#212b36]">
+              {formatTk(deliveryCharge)}
+            </span>
+          </div>
+        </div>
+
+        {/* Total */}
+        <div className="mt-3 flex items-center justify-between border-t border-[#dfe3e8] pt-3">
+          <span className="text-[12px] text-[#919eab]">Total Price</span>
+          <span className="text-[16px] font-semibold text-[#159758]">
+            {formatTk(totalPrice)}
+          </span>
+        </div>
+      </div>
+
+      {/* Privacy Disclaimer */}
+      <p
+        id="privacy-notice"
+        className="mt-3.5 text-[12px] leading-[18px] text-[#637381]"
+      >
+        Your personal data will be used to process your order, support your
+        experience throughout this website, and for other purposes described in
+        our{" "}
+        <a
+          href="#privacy-notice"
+          className="font-semibold text-[#159758] hover:underline"
+        >
+          privacy policy
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
