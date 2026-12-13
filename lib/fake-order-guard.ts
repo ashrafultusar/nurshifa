@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import {
+  AdminSettingsConfig,
   countRecentOrdersForGuard,
   getAdminSettings,
   recordBlockedOrderAttempt,
@@ -86,6 +87,15 @@ export async function evaluateFakeOrder(input: {
   deviceCookieValue?: string;
   forwardedFor?: string | null;
   realIp?: string | null;
+  preloadedSettings?: AdminSettingsConfig;
+  deferBlockedLog?: (attempt: {
+    phone: string;
+    customerName: string;
+    address: string;
+    reason: string;
+    detail: string;
+    ipHash: string;
+  }) => void;
 }): Promise<FakeOrderEvaluation> {
   const normalizedPhone = normalizeBdPhone(input.phone);
   const ipHash = hashClientIp(input.forwardedFor, input.realIp);
@@ -93,7 +103,7 @@ export async function evaluateFakeOrder(input: {
     input.deviceCookieValue,
     input.deviceToken
   );
-  const settings = await getAdminSettings();
+  const settings = input.preloadedSettings ?? (await getAdminSettings());
 
   if (!settings.fakeOrderGuardEnabled) {
     return { allowed: true, normalizedPhone, ipHash, deviceIdentity };
@@ -104,14 +114,19 @@ export async function evaluateFakeOrder(input: {
     detail: string,
     userMessage: string
   ): Promise<FakeOrderEvaluation> => {
-    await recordBlockedOrderAttempt({
+    const attemptPayload = {
       phone: normalizedPhone || input.phone,
       customerName: input.customerName,
       address: input.address,
       reason,
       detail,
       ipHash,
-    });
+    };
+    if (input.deferBlockedLog) {
+      input.deferBlockedLog(attemptPayload);
+    } else {
+      await recordBlockedOrderAttempt(attemptPayload);
+    }
     return {
       allowed: false,
       normalizedPhone,

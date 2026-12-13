@@ -205,21 +205,21 @@ export function ProductEditor({
     >
       <div className="flex flex-col gap-4 border-b border-[#f4f6f8] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#dfe3e8] bg-[#f7f8e8]">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
             <Image
               src={images[0] || product.image}
               alt={product.name}
               fill
               sizes="64px"
-              className="object-cover"
+              className="object-contain p-0.5"
             />
           </div>
           <div>
-            <span className="inline-flex rounded-full bg-[#00ab551f] px-2.5 py-0.5 text-[11px] font-bold text-[#007b55]">
+            <span className="inline-flex rounded-full bg-[#00ab551f] px-3 py-0.5 text-[12.5px] font-bold text-[#007b55]">
               Single Storefront Product • {images.length}{" "}
               {images.length === 1 ? "Image" : "Images (Gallery)"}
             </span>
-            <h2 className="mt-1 text-[17px] font-bold text-[#212b36]">
+            <h2 className="mt-1 text-[19px] font-bold text-[#212b36]">
               Product, Cloudinary Gallery &amp; SEO Manager
             </h2>
           </div>
@@ -228,7 +228,7 @@ export function ProductEditor({
         <button
           type="submit"
           disabled={saving}
-          className="h-10 cursor-pointer rounded-lg bg-[#159758] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:opacity-60"
+          className="h-10.5 cursor-pointer rounded-lg bg-[#159758] px-5 text-[14.5px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:opacity-60"
         >
           {saving ? "Saving to DB..." : "Save Changes"}
         </button>
@@ -238,16 +238,16 @@ export function ProductEditor({
       <div className="space-y-4 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-[14px] font-bold text-[#212b36]">
+            <h3 className="text-[16px] font-bold text-[#212b36]">
               Product Images ({images.length})
             </h3>
-            <p className="text-[11px] text-[#637381]">
+            <p className="text-[13px] text-[#637381]">
               Upload 1 image for a clean single photo, or multiple images for a storefront gallery slider. Recommended: 1080×1080 px (1:1 Square, PNG/JPG/WEBP).
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[#159758] bg-[#00ab551f] px-3.5 text-[12px] font-bold text-[#007b55] hover:bg-[#00ab5529]">
+            <label className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#159758] bg-[#00ab551f] px-4 text-[13.5px] font-bold text-[#007b55] hover:bg-[#00ab5529]">
               <span>
                 {uploadingImage
                   ? "Uploading..."
@@ -378,7 +378,7 @@ export function ProductEditor({
       {/* Core Copy */}
       <div className="grid grid-cols-1 gap-4">
         <div>
-          <label className="block text-[13px] font-semibold text-[#212b36]">
+          <label className="block text-[14.5px] font-semibold text-[#212b36]">
             Product Title
           </label>
           <input
@@ -386,12 +386,12 @@ export function ProductEditor({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1.5 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[15px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[13px] font-semibold text-[#212b36]">
+          <label className="block text-[14.5px] font-semibold text-[#212b36]">
             Tagline / Subtitle
           </label>
           <textarea
@@ -399,44 +399,44 @@ export function ProductEditor({
             required
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[15px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[13px] font-semibold text-[#212b36]">
+          <label className="block text-[14.5px] font-semibold text-[#212b36]">
             Product Description (Shown below product image)
           </label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[15px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label className="block text-[13px] font-semibold text-[#212b36]">
+            <label className="block text-[14.5px] font-semibold text-[#212b36]">
               Product Highlights (One bullet per line)
             </label>
             <textarea
               rows={4}
               value={highlightsText}
               onChange={(e) => setHighlightsText(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-[#212b36]">
+            <label className="block text-[14.5px] font-semibold text-[#212b36]">
               How to Use (সেবনবিধি)
             </label>
             <textarea
               rows={4}
               value={howToUse}
               onChange={(e) => setHowToUse(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
             />
           </div>
         </div>
@@ -445,13 +445,13 @@ export function ProductEditor({
       {/* Dynamic Variants */}
       <div>
         <div className="flex items-center justify-between">
-          <h3 className="text-[14px] font-bold text-[#212b36]">
+          <h3 className="text-[16px] font-bold text-[#212b36]">
             Size Variants &amp; Pricing ({variants.length})
           </h3>
           <button
             type="button"
             onClick={handleAddVariant}
-            className="cursor-pointer rounded-lg border border-[#159758] px-3 py-1.5 text-[12px] font-bold text-[#159758] hover:bg-[#00ab551f]"
+            className="cursor-pointer rounded-lg border border-[#159758] px-3.5 py-2 text-[13.5px] font-bold text-[#159758] hover:bg-[#00ab551f]"
           >
             + Add Variant
           </button>
@@ -549,40 +549,40 @@ export function ProductEditor({
 
       {/* Dynamic SEO Settings */}
       <div className="space-y-3 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
-        <h3 className="text-[14px] font-bold text-[#212b36]">
+        <h3 className="text-[16px] font-bold text-[#212b36]">
           Search Engine Optimization (Dynamic Meta &amp; JSON-LD)
         </h3>
         <div>
-          <label className="block text-[12px] font-semibold text-[#637381]">
+          <label className="block text-[13.5px] font-semibold text-[#637381]">
             SEO Meta Title
           </label>
           <input
             type="text"
             value={seoTitle}
             onChange={(e) => setSeoTitle(e.target.value)}
-            className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-3 text-[13px] text-[#212b36]"
+            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] bg-white px-3 text-[14.5px] text-[#212b36]"
           />
         </div>
         <div>
-          <label className="block text-[12px] font-semibold text-[#637381]">
+          <label className="block text-[13.5px] font-semibold text-[#637381]">
             SEO Meta Description
           </label>
           <textarea
             rows={2}
             value={seoDescription}
             onChange={(e) => setSeoDescription(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#dfe3e8] bg-white p-2.5 text-[13px] text-[#212b36]"
+            className="mt-1 w-full rounded-lg border border-[#dfe3e8] bg-white p-2.5 text-[14.5px] text-[#212b36]"
           />
         </div>
         <div>
-          <label className="block text-[12px] font-semibold text-[#637381]">
+          <label className="block text-[13.5px] font-semibold text-[#637381]">
             SEO Keywords (Comma separated)
           </label>
           <input
             type="text"
             value={seoKeywordsText}
             onChange={(e) => setSeoKeywordsText(e.target.value)}
-            className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-3 text-[13px] text-[#212b36]"
+            className="mt-1 h-10 w-full rounded-lg border border-[#dfe3e8] bg-white px-3 text-[14.5px] text-[#212b36]"
           />
         </div>
       </div>

@@ -16,6 +16,7 @@ import type {
 import { DeliveryManager } from "./DeliveryManager";
 import { FakeGuardManager } from "./FakeGuardManager";
 import { ORDER_STATUS_BADGE, OrdersManager } from "./OrdersManager";
+import { OverviewCharts } from "./OverviewCharts";
 import { ProductEditor } from "./ProductEditor";
 import { SecurityCenter } from "./SecurityCenter";
 import { SiteProfileManager } from "./SiteProfileManager";
@@ -177,17 +178,17 @@ export function AdminWorkspace({
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
             <div className="flex items-center">
-              <span className="text-[17px] font-bold tracking-tight text-white">
+              <span className="text-[19px] font-bold tracking-tight text-white">
                 Nur<span className="text-[#22c55e]">shifa</span>
               </span>
-              <span className="ml-2 rounded bg-[#159758]/25 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#4ade80] uppercase">
+              <span className="ml-2 rounded bg-[#159758]/25 px-2 py-0.5 text-[11px] font-bold tracking-wider text-[#4ade80] uppercase">
                 Admin
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Link
                 href="/"
-                className="rounded-md border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-white/90 hover:bg-white/10"
+                className="rounded-md border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-white/90 hover:bg-white/10"
               >
                 Storefront ↗
               </Link>
@@ -228,7 +229,7 @@ export function AdminWorkspace({
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors ${
+                  className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-left text-[15px] font-semibold transition-colors ${
                     active
                       ? "bg-[#159758] text-white shadow-sm"
                       : "text-white/75 hover:bg-white/10 hover:text-white"
@@ -237,7 +238,7 @@ export function AdminWorkspace({
                   <span>{item.label}</span>
                   {typeof item.badge === "number" && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
                         active
                           ? "bg-white/20 text-white"
                           : "bg-white/10 text-white/80"
@@ -254,22 +255,22 @@ export function AdminWorkspace({
 
         {/* Authenticated Admin Footer */}
         <div className="shrink-0 border-t border-white/10 p-4">
-          <div className="rounded-xl bg-white/5 p-3">
+          <div className="rounded-xl bg-white/5 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[13px] font-bold text-white">
+              <span className="truncate text-[15px] font-bold text-white">
                 {currentAdmin.name}
               </span>
-              <span className="rounded bg-[#159758] px-1.5 py-0.5 text-[10px] font-bold uppercase">
+              <span className="rounded bg-[#159758] px-2 py-0.5 text-[11px] font-bold uppercase">
                 {currentAdmin.role}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-white/60">
+            <p className="mt-0.5 truncate text-[13px] text-white/60">
               {currentAdmin.email}
             </p>
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="mt-3 h-8 w-full cursor-pointer rounded-lg border border-white/15 bg-white/5 text-[12px] font-semibold text-white transition-colors hover:border-rose-400/40 hover:bg-rose-500/20"
+              className="mt-3 h-9 w-full cursor-pointer rounded-lg border border-white/15 bg-white/5 text-[13.5px] font-semibold text-white transition-colors hover:border-rose-400/40 hover:bg-rose-500/20"
             >
               Sign Out
             </button>
@@ -307,20 +308,20 @@ export function AdminWorkspace({
               </button>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-[#111c18] px-2 py-0.5 text-[11px] font-bold text-white lg:hidden">
+                  <span className="rounded bg-[#111c18] px-2 py-0.5 text-[12px] font-bold text-white lg:hidden">
                     Nur<span className="text-[#4ade80]">shifa</span> Admin
                   </span>
-                  <h1 className="text-[18px] font-bold text-[#212b36] sm:text-[20px]">
+                  <h1 className="text-[20px] font-bold text-[#212b36] sm:text-[22px] lg:text-[24px]">
                     {navItems.find((i) => i.id === activeTab)?.label}
                   </h1>
                 </div>
-                <p className="text-[12px] text-[#637381]">
+                <p className="text-[13px] text-[#637381] lg:text-[14px]">
                   NextAuth v5 Protected • Single Product Operations Console
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[11px] font-bold text-[#007b55]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[12px] font-bold text-[#007b55]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#159758]" />
                 Encrypted Session Active
               </span>
@@ -328,13 +329,13 @@ export function AdminWorkspace({
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="h-9 cursor-pointer rounded-lg border border-[#dfe3e8] bg-white px-3.5 text-[12px] font-semibold text-[#212b36] hover:bg-[#f4f6f8] disabled:opacity-60"
+                className="h-10 cursor-pointer rounded-lg border border-[#dfe3e8] bg-white px-4 text-[13.5px] font-semibold text-[#212b36] hover:bg-[#f4f6f8] disabled:opacity-60"
               >
                 {refreshing ? "Syncing..." : "Sync Live Data"}
               </button>
               <Link
                 href="/"
-                className="inline-flex h-9 items-center rounded-lg border border-[#dfe3e8] bg-[#f4f6f8] px-3 text-[12px] font-semibold text-[#212b36] hover:border-[#159758] hover:text-[#007b55] lg:hidden"
+                className="inline-flex h-10 items-center rounded-lg border border-[#dfe3e8] bg-[#f4f6f8] px-3.5 text-[13.5px] font-semibold text-[#212b36] hover:border-[#159758] hover:text-[#007b55] lg:hidden"
               >
                 Storefront ↗
               </Link>
@@ -345,7 +346,7 @@ export function AdminWorkspace({
           {toast && (
             <div
               role="status"
-              className={`rounded-xl border px-4 py-3 text-[13px] font-semibold ${
+              className={`rounded-xl border px-4 py-3 text-[14.5px] font-semibold ${
                 toast.type === "error"
                   ? "border-rose-200 bg-rose-50 text-rose-700"
                   : "border-[#159758]/30 bg-[#00ab551f] text-[#007b55]"
@@ -361,164 +362,110 @@ export function AdminWorkspace({
               {/* KPI Grid */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <p className="text-[12px] font-medium text-[#637381]">
+                  <p className="text-[14px] font-medium text-[#637381]">
                     Net Revenue
                   </p>
-                  <p className="mt-1.5 text-[26px] font-bold text-[#159758]">
+                  <p className="mt-1.5 text-[28px] font-bold text-[#159758] lg:text-[32px]">
                     ৳{metrics.totalRevenue.toLocaleString("en-US")}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#919eab]">
+                  <p className="mt-1 text-[12.5px] text-[#919eab]">
                     Excluding cancelled orders
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <p className="text-[12px] font-medium text-[#637381]">
+                  <p className="text-[14px] font-medium text-[#637381]">
                     Total Orders
                   </p>
-                  <p className="mt-1.5 text-[26px] font-bold text-[#212b36]">
+                  <p className="mt-1.5 text-[28px] font-bold text-[#212b36] lg:text-[32px]">
                     {metrics.totalOrders}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#919eab]">
+                  <p className="mt-1 text-[12.5px] text-[#919eab]">
                     Single-product checkout funnel
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <p className="text-[12px] font-medium text-[#637381]">
+                  <p className="text-[14px] font-medium text-[#637381]">
                     Pending Confirmation
                   </p>
-                  <p className="mt-1.5 text-[26px] font-bold text-amber-600">
+                  <p className="mt-1.5 text-[28px] font-bold text-amber-600 lg:text-[32px]">
                     {metrics.pendingCount}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#919eab]">
+                  <p className="mt-1 text-[12.5px] text-[#919eab]">
                     Requires telesales call
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <p className="text-[12px] font-medium text-[#637381]">
+                  <p className="text-[14px] font-medium text-[#637381]">
                     Avg. Order Value
                   </p>
-                  <p className="mt-1.5 text-[26px] font-bold text-[#212b36]">
+                  <p className="mt-1.5 text-[28px] font-bold text-[#212b36] lg:text-[32px]">
                     ৳{metrics.avgOrder.toLocaleString("en-US")}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#919eab]">
+                  <p className="mt-1 text-[12.5px] text-[#919eab]">
                     Across 450gm & 900gm packs
                   </p>
                 </div>
               </div>
 
-              {/* Analytics Row */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <h2 className="text-[15px] font-bold text-[#212b36]">
-                    Order Fulfillment Pipeline
-                  </h2>
-                  <div className="mt-4 space-y-3">
-                    {(
-                      Object.keys(metrics.statusCounts) as OrderStatus[]
-                    ).map((st) => {
-                      const count = metrics.statusCounts[st];
-                      const pct =
-                        metrics.totalOrders > 0
-                          ? Math.round((count / metrics.totalOrders) * 100)
-                          : 0;
-                      return (
-                        <div key={st}>
-                          <div className="flex justify-between text-[12px] font-medium">
-                            <span className="text-[#212b36]">{st}</span>
-                            <span className="text-[#637381]">
-                              {count} ({pct}%)
-                            </span>
-                          </div>
-                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#f4f6f8]">
-                            <div
-                              className="h-full rounded-full bg-[#159758] transition-all"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
-                  <h2 className="text-[15px] font-bold text-[#212b36]">
-                    Delivery Zone Performance
-                  </h2>
-                  <div className="mt-4 space-y-3">
-                    {metrics.zoneStats.map((z) => (
-                      <div
-                        key={z.zone}
-                        className="flex items-center justify-between rounded-xl border border-[#dfe3e8] bg-[#f9fafb] px-4 py-3"
-                      >
-                        <div>
-                          <p className="text-[13px] font-bold text-[#212b36]">
-                            {z.zone}
-                          </p>
-                          <p className="text-[11px] text-[#637381]">
-                            {z.count} orders
-                          </p>
-                        </div>
-                        <span className="text-[15px] font-bold text-[#159758]">
-                          ৳{z.revenue.toLocaleString("en-US")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              {/* Interactive Overview Graphs */}
+              <OverviewCharts
+                orders={data.orders}
+                blockedAttempts={data.blockedAttempts}
+                statusCounts={metrics.statusCounts}
+                zoneStats={metrics.zoneStats}
+              />
 
               {/* Quick Recent Orders */}
               <div className="overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
                 <div className="flex items-center justify-between border-b border-[#dfe3e8] px-5 py-4">
-                  <h2 className="text-[15px] font-bold text-[#212b36]">
+                  <h2 className="text-[17px] font-bold text-[#212b36]">
                     Latest Orders
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab("orders")}
-                    className="cursor-pointer text-[12px] font-semibold text-[#159758] hover:underline"
+                    className="cursor-pointer text-[14px] font-semibold text-[#159758] hover:underline"
                   >
                     Manage All Orders →
                   </button>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[13px]">
-                    <thead className="bg-[#f4f6f8] text-[#637381]">
+                  <table className="w-full text-left text-[14.5px]">
+                    <thead className="bg-[#f4f6f8] text-[13px] text-[#637381]">
                       <tr>
-                        <th className="px-5 py-3 font-semibold">Order ID</th>
-                        <th className="px-5 py-3 font-semibold">Customer</th>
-                        <th className="px-5 py-3 font-semibold">Variant</th>
-                        <th className="px-5 py-3 font-semibold">Total</th>
-                        <th className="px-5 py-3 font-semibold">Status</th>
+                        <th className="px-5 py-3.5 font-semibold">Order ID</th>
+                        <th className="px-5 py-3.5 font-semibold">Customer</th>
+                        <th className="px-5 py-3.5 font-semibold">Variant</th>
+                        <th className="px-5 py-3.5 font-semibold">Total</th>
+                        <th className="px-5 py-3.5 font-semibold">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#dfe3e8]">
                       {data.orders.slice(0, 5).map((order) => (
                         <tr key={order.id} className="hover:bg-[#f9fafb]">
-                          <td className="px-5 py-3 font-bold text-[#212b36]">
+                          <td className="px-5 py-3.5 font-bold text-[#212b36]">
                             {order.id}
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5">
                             <div className="font-medium text-[#212b36]">
                               {order.customerName}
                             </div>
-                            <div className="text-[11px] text-[#637381]">
+                            <div className="text-[13px] text-[#637381]">
                               {order.phone}
                             </div>
                           </td>
-                          <td className="px-5 py-3 text-[#212b36]">
+                          <td className="px-5 py-3.5 text-[#212b36]">
                             {order.variant} × {order.quantity}
                           </td>
-                          <td className="px-5 py-3 font-bold text-[#159758]">
+                          <td className="px-5 py-3.5 font-bold text-[#159758]">
                             ৳{order.total.toLocaleString("en-US")}
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5">
                             <span
-                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${
                                 ORDER_STATUS_BADGE[order.status]
                               }`}
                             >

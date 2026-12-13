@@ -64,14 +64,14 @@ export function SecurityCenter({
       <div className="rounded-xl border border-[#dfe3e8] bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-bold text-[#212b36]">
+            <h2 className="text-[18px] font-bold text-[#212b36]">
               Security Architecture Active
             </h2>
-            <p className="text-[12px] text-[#637381]">
+            <p className="text-[13.5px] text-[#637381]">
               Multi-layered NextAuth v5 + Next.js 16 protection guarding admin routes and APIs
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[12px] font-bold text-[#007b55]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3.5 py-1 text-[13px] font-bold text-[#007b55]">
             <span className="h-2 w-2 rounded-full bg-[#159758]" />
             Hardened RBAC Enabled
           </span>
@@ -81,7 +81,7 @@ export function SecurityCenter({
           {SECURITY_PILLARS.map((pillar) => (
             <div
               key={pillar}
-              className="flex items-center gap-2 rounded-lg border border-[#dfe3e8] bg-[#f9fafb] px-3 py-2 text-[12px] font-medium text-[#212b36]"
+              className="flex items-center gap-2 rounded-lg border border-[#dfe3e8] bg-[#f9fafb] px-3.5 py-2.5 text-[13.5px] font-medium text-[#212b36]"
             >
               <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#159758] text-[10px] font-bold text-white">
                 ✓
@@ -95,17 +95,17 @@ export function SecurityCenter({
       {/* Add New Admin Account (Navigates to Admin-Only /register Page) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe3e8] bg-white p-5">
         <div>
-          <h2 className="text-[16px] font-bold text-[#212b36]">
+          <h2 className="text-[18px] font-bold text-[#212b36]">
             Add New Admin Account
           </h2>
-          <p className="text-[12px] text-[#637381]">
+          <p className="text-[13.5px] text-[#637381]">
             Public registration is locked — only existing Admins can open{" "}
             <code className="font-semibold text-[#159758]">/register</code> to create new Admin accounts.
           </p>
         </div>
         <Link
           href="/register"
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#159758] px-4 text-[13px] font-bold text-white transition-colors hover:bg-[#007b55]"
+          className="inline-flex h-10.5 shrink-0 items-center justify-center rounded-lg bg-[#159758] px-4.5 text-[14.5px] font-bold text-white transition-colors hover:bg-[#007b55]"
         >
           + Add Admin Account
         </Link>
@@ -114,13 +114,13 @@ export function SecurityCenter({
       {/* User & Role Access Control */}
       <div className="overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
         <div className="border-b border-[#dfe3e8] px-5 py-4">
-          <h2 className="text-[16px] font-bold text-[#212b36]">
+          <h2 className="text-[18px] font-bold text-[#212b36]">
             User Accounts & Role Access Control ({users.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead className="bg-[#f4f6f8] text-[#637381]">
+          <table className="w-full text-left text-[14.5px]">
+            <thead className="bg-[#f4f6f8] text-[13px] text-[#637381]">
               <tr>
                 <th className="px-5 py-3 font-semibold">Account</th>
                 <th className="px-5 py-3 font-semibold">Role</th>

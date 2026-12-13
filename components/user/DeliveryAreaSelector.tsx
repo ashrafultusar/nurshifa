@@ -21,7 +21,7 @@ export function DeliveryAreaSelector({
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#159758] text-white">
           <PinInputIcon className="h-[18px] w-[18px]" />
         </span>
-        <h2 className="text-[16px] font-semibold text-[#212b36]">
+        <h2 className="text-[16px] font-semibold text-[#212b36] lg:text-[18px]">
           Select your delivery area
         </h2>
       </div>
@@ -57,18 +57,18 @@ export function DeliveryAreaSelector({
                   <CheckBadgeIcon size="md" />
                 </span>
               )}
-              <span className="text-[12px] leading-[16px] font-medium text-[#212b36]">
+              <span className="text-[12px] leading-[16px] font-medium text-[#212b36] lg:text-[13px]">
                 {area.label}
               </span>
               <span
-                className={`mt-1 text-[15px] leading-[20px] font-bold ${
+                className={`mt-1 text-[15px] leading-[20px] font-bold lg:text-[16px] ${
                   isSelected ? "text-[#159758]" : "text-[#212b36]"
                 }`}
               >
                 ৳{area.charge}
               </span>
               {area.estimatedDays && (
-                <span className="mt-0.5 text-[10px] text-[#637381]">
+                <span className="mt-0.5 text-[10px] text-[#637381] lg:text-[11px]">
                   {area.estimatedDays}
                 </span>
               )}

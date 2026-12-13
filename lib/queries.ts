@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { DELIVERY_AREAS, DeliveryArea, SingleProduct } from "@/data/product";
 import {
+  AdminSettingsConfig,
+  getAdminSettings,
   getDeliveryAreas,
   getPublicSiteProfile,
   getPublicTrackingConfig,
@@ -58,6 +60,17 @@ export async function getCachedStorefrontData(): Promise<StorefrontPayload> {
     trackingConfig,
     siteConfig,
   };
+}
+
+/**
+ * Cached admin settings (guard rules, hotline, tracking) for fast order validation.
+ * Instantly invalidated via updateTag("settings") whenever Admin saves rules.
+ */
+export async function getCachedGuardSettings(): Promise<AdminSettingsConfig> {
+  "use cache";
+  cacheTag("settings", "storefront");
+  cacheLife("hours");
+  return getAdminSettings();
 }
 
 /**

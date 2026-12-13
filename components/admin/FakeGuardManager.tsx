@@ -97,11 +97,11 @@ export function FakeGuardManager({
         <div className="flex flex-col gap-3 border-b border-[#f4f6f8] pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[17px] font-bold text-[#212b36]">
+              <h2 className="text-[19px] font-bold text-[#212b36]">
                 Auto Fake Order Blocker
               </h2>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                className={`rounded-full px-3 py-0.5 text-[12.5px] font-bold ${
                   enabled
                     ? "bg-[#00ab551f] text-[#007b55]"
                     : "bg-slate-100 text-slate-600"
@@ -110,7 +110,7 @@ export function FakeGuardManager({
                 {enabled ? "Active Protection" : "Paused"}
               </span>
             </div>
-            <p className="mt-0.5 text-[12px] text-[#637381]">
+            <p className="mt-0.5 text-[13.5px] text-[#637381]">
               Blocks duplicate spam orders, fake BD phone numbers, bot honeypots, gibberish names, and blacklisted numbers.
             </p>
           </div>
@@ -118,7 +118,7 @@ export function FakeGuardManager({
           <button
             type="submit"
             disabled={saving}
-            className="h-10 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-5 text-[13px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
+            className="h-10.5 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-5 text-[14.5px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save Guard Rules"}
           </button>
@@ -127,10 +127,10 @@ export function FakeGuardManager({
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-3.5">
             <div>
-              <span className="block text-[13px] font-bold text-[#212b36]">
+              <span className="block text-[14.5px] font-bold text-[#212b36]">
                 Enable Guard
               </span>
-              <span className="text-[11px] text-[#637381]">
+              <span className="text-[12.5px] text-[#637381]">
                 Master anti-spam switch
               </span>
             </div>
@@ -144,10 +144,10 @@ export function FakeGuardManager({
 
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#159758]/30 bg-[#f1f9f3] p-3.5">
             <div>
-              <span className="block text-[13px] font-bold text-[#007b55]">
+              <span className="block text-[14.5px] font-bold text-[#007b55]">
                 1 Order / Device / 24h
               </span>
-              <span className="text-[11px] text-[#637381]">
+              <span className="text-[12.5px] text-[#637381]">
                 Strict 24h device lock
               </span>
             </div>
@@ -161,10 +161,10 @@ export function FakeGuardManager({
 
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-3.5">
             <div>
-              <span className="block text-[13px] font-bold text-[#212b36]">
+              <span className="block text-[14.5px] font-bold text-[#212b36]">
                 Block Fake Digits
               </span>
-              <span className="text-[11px] text-[#637381]">
+              <span className="text-[12.5px] text-[#637381]">
                 01711111111 / 12345678
               </span>
             </div>
