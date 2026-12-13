@@ -34,6 +34,7 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
   const hotlineHref = siteConfig?.hotlineHref ?? SITE_CONFIG.hotlineHref;
   const hotlineDisplay =
     siteConfig?.hotlineDisplay ?? SITE_CONFIG.hotlineDisplay;
+  const headerOrderLabel = siteConfig?.headerOrderLabel || "Order Now";
   const trustSignals = siteConfig?.trustSignals ?? TRUST_SIGNALS;
 
   return (
@@ -87,7 +88,7 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
           <PhoneOutlineIcon className="h-5 w-5 text-[#159758]" />
           <div className="flex flex-col leading-tight">
             <span className="text-[12px] font-normal text-[#212b36] lg:text-[13px]">
-              Order Now
+              {headerOrderLabel}
             </span>
             <span className="text-[14px] font-bold text-[#159758] group-hover:text-[#007b55] lg:text-[15px]">
               {hotlineDisplay}

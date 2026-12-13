@@ -26,7 +26,9 @@ export function ProductShowcase({
           src={activeSrc}
           alt={name}
           fill
-          preload
+          loading="eager"
+          fetchPriority="high"
+          unoptimized={activeSrc.startsWith("http://")}
           sizes="(max-width: 639px) 390px, (max-width: 1023px) 500px, 536px"
           className="object-contain transition-opacity duration-200"
         />
@@ -81,6 +83,7 @@ export function ProductShowcase({
                   src={src}
                   alt={`${name} thumbnail ${idx + 1}`}
                   fill
+                  unoptimized={src.startsWith("http://")}
                   sizes="64px"
                   className="object-contain p-0.5"
                 />

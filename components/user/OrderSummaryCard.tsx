@@ -8,6 +8,7 @@ interface OrderSummaryCardProps {
   variant: ProductVariant;
   quantity: number;
   deliveryCharge: number;
+  privacyNoticeText?: string;
 }
 
 function formatTk(amount: number): string {
@@ -20,6 +21,7 @@ export function OrderSummaryCard({
   variant,
   quantity,
   deliveryCharge,
+  privacyNoticeText,
 }: OrderSummaryCardProps) {
   const subtotal = variant.price * quantity;
   const totalPrice = subtotal + deliveryCharge;
@@ -84,16 +86,22 @@ export function OrderSummaryCard({
         id="privacy-notice"
         className="mt-3.5 text-[12px] leading-[18px] text-[#637381] lg:text-[13px] lg:leading-[20px]"
       >
-        Your personal data will be used to process your order, support your
-        experience throughout this website, and for other purposes described in
-        our{" "}
-        <a
-          href="#privacy-notice"
-          className="font-semibold text-[#159758] hover:underline"
-        >
-          privacy policy
-        </a>
-        .
+        {privacyNoticeText?.trim() ? (
+          privacyNoticeText
+        ) : (
+          <>
+            Your personal data will be used to process your order, support your
+            experience throughout this website, and for other purposes described
+            in our{" "}
+            <a
+              href="#privacy-notice"
+              className="font-semibold text-[#159758] hover:underline"
+            >
+              privacy policy
+            </a>
+            .
+          </>
+        )}
       </p>
     </div>
   );

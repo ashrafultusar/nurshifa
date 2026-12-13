@@ -177,7 +177,7 @@ export async function placeOrderAction(input: {
           preloadedSettings: settings,
         }),
       ]);
-      revalidatePath("/my-nursshifa-dashboard");
+      revalidatePath("/my-nursshifa-dashboard", "layout");
     });
 
     return { ok: true, order };
@@ -204,7 +204,7 @@ export async function updateOrderStatusAction(
     return { ok: false, error: "Order not found." };
   }
 
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, order: updated };
 }
 
@@ -221,6 +221,6 @@ export async function deleteOrderAction(
     return { ok: false, error: "Order not found." };
   }
 
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true };
 }

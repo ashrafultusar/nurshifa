@@ -53,7 +53,7 @@ export async function registerUserAction(input: {
       actorEmail: session.user.email ?? "admin",
     });
 
-    revalidatePath("/my-nursshifa-dashboard");
+    revalidatePath("/my-nursshifa-dashboard", "layout");
     return {
       ok: true,
       user,

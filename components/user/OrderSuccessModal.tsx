@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SITE_CONFIG } from "@/data/product";
-import { PhoneOutlineIcon } from "./Icons";
+import { PhoneOutlineIcon, WhatsAppIcon } from "./Icons";
 
 export interface SubmittedOrder {
   orderNumber: string;
@@ -23,12 +23,18 @@ export interface SubmittedOrder {
 interface OrderSuccessModalProps {
   order: SubmittedOrder | null;
   hotlineHref?: string;
+  whatsappHref?: string;
+  successTitle?: string;
+  successSubtitle?: string;
   onClose: () => void;
 }
 
 export function OrderSuccessModal({
   order,
   hotlineHref,
+  whatsappHref,
+  successTitle,
+  successSubtitle,
   onClose,
 }: OrderSuccessModalProps) {
   const [copied, setCopied] = useState(false);
@@ -90,7 +96,7 @@ export function OrderSuccessModal({
             id="order-success-title"
             className="ff-georgia mt-2.5 text-[22px] leading-snug font-bold text-[#212b36]"
           >
-            ধন্যবাদ! আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে
+            {successTitle || "ধন্যবাদ! আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে"}
           </h3>
 
           <div className="mt-2.5 inline-flex items-center gap-2 rounded-lg border border-[#dfe3e8] bg-white px-3 py-1.5 text-[13px]">
@@ -153,21 +159,33 @@ export function OrderSuccessModal({
           </div>
 
           <p className="mt-3.5 text-center text-[12px] leading-[18px] text-[#637381]">
-            আমাদের প্রতিনিধি শীঘ্রই কল করে আপনার অর্ডারটি কনফার্ম করবেন।
+            {successSubtitle ||
+              "আমাদের প্রতিনিধি শীঘ্রই কল করে আপনার অর্ডারটি কনফার্ম করবেন।"}
           </p>
 
-          <div className="mt-4 flex gap-2.5">
+          <div className="mt-4 flex flex-wrap gap-2">
             <a
               href={hotlineHref ?? SITE_CONFIG.hotlineHref}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#dfe3e8] bg-white px-4 text-[13px] font-bold text-[#212b36] transition-colors hover:bg-[#f4f6f8]"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2563eb] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#1d4ed8]"
             >
-              <PhoneOutlineIcon className="h-4 w-4 text-[#159758]" />
+              <PhoneOutlineIcon className="h-4 w-4 text-white" />
               <span>হটলাইন</span>
             </a>
+            {whatsappHref && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#16a34a] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#15803d]"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-white" />
+                <span>WhatsApp</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="shadow-lp-button h-11 flex-[1.6] cursor-pointer rounded-full bg-[#159758] text-[14px] font-bold text-white transition-colors hover:bg-[#007b55]"
+              className="shadow-lp-button h-11 flex-[1.4] cursor-pointer rounded-full bg-[#159758] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#007b55]"
             >
               ঠিক আছে
             </button>

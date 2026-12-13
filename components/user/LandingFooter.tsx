@@ -1,6 +1,7 @@
 import React from "react";
 import { SITE_CONFIG } from "@/data/product";
 import type { SiteProfileConfig } from "@/db/store";
+import { buildWhatsAppHref } from "@/lib/validation";
 import {
   BrandLogo,
   ChevronRightIcon,
@@ -9,6 +10,7 @@ import {
   PhoneOutlineIcon,
   PinInputIcon,
   SocialIcon,
+  WhatsAppIcon,
 } from "./Icons";
 
 interface LandingFooterProps {
@@ -21,6 +23,8 @@ export function LandingFooter({ siteConfig }: LandingFooterProps) {
     logoUrl: "",
     trustSignals: [],
   };
+  const whatsappDisplay = cfg.whatsappNumber?.trim() || cfg.hotlineDisplay;
+  const whatsappHref = buildWhatsAppHref(whatsappDisplay, cfg.whatsappMessage);
 
   return (
     <footer className="w-full border-t border-[rgba(145,158,171,0.24)] bg-white">
@@ -138,6 +142,20 @@ export function LandingFooter({ siteConfig }: LandingFooterProps) {
                   </div>
                 </li>
               )}
+              <li className="flex items-start gap-2.5">
+                <WhatsAppIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#16a34a]" />
+                <div>
+                  <div className="font-bold text-[#212b36]">WhatsApp:</div>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-[#159758]"
+                  >
+                    {whatsappDisplay}
+                  </a>
+                </div>
+              </li>
             </ul>
           </div>
 
