@@ -105,6 +105,7 @@ export interface ISiteSettingsDoc {
   blockedIpHashes: string[];
   // Site & Brand Profile (Dynamic from MongoDB)
   brandName: string;
+  logoUrl: string;
   tagline: string;
   hotlineDisplay: string;
   hotlineHref: string;
@@ -273,6 +274,7 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDoc>(
     blockedPhones: { type: [String], default: [] },
     blockedIpHashes: { type: [String], default: [] },
     brandName: { type: String, default: "Nurshifa" },
+    logoUrl: { type: String, default: "" },
     tagline: { type: String, default: "" },
     hotlineDisplay: { type: String, default: "09613-821489" },
     hotlineHref: { type: String, default: "tel:09613821489" },

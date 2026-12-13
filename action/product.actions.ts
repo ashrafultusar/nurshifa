@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/auth";
 import type { SingleProduct } from "@/data/product";
 import { updateSingleProduct } from "@/db/store";
@@ -200,8 +200,12 @@ export async function updateProductAction(input: {
     actorEmail,
   });
 
+  updateTag("storefront");
+  updateTag("seo");
   revalidateTag("seo", { expire: 0 });
   revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/manifest.webmanifest");
   revalidatePath("/my-nursshifa-dashboard");
   return { ok: true, product };
 }

@@ -149,7 +149,7 @@ export function AdminWorkspace({
       label: "Fake Order Guard",
       badge: data.blockedAttempts.length,
     },
-    { id: "site", label: "Site & Contact" },
+    { id: "site", label: "Site, Logo & Contact" },
     { id: "security", label: "Users & Security", badge: data.users.length },
   ];
 

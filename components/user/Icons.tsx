@@ -1,10 +1,41 @@
 import React from "react";
+import Image from "next/image";
 
 export function BrandLogo({
   size = "md",
+  brandName = "Nurshifa",
+  logoUrl,
 }: {
   size?: "sm" | "md" | "lg";
+  brandName?: string;
+  logoUrl?: string;
 }) {
+  const cleanBrand = brandName.trim() || "Nurshifa";
+  const cleanLogoUrl = logoUrl?.trim();
+
+  if (cleanLogoUrl) {
+    const imgSizeClass =
+      size === "lg"
+        ? "h-12 max-w-[220px]"
+        : size === "sm"
+          ? "h-8 max-w-[155px]"
+          : "h-10 max-w-[190px]";
+
+    return (
+      <span className="inline-flex items-center select-none">
+        <Image
+          src={cleanLogoUrl}
+          alt={cleanBrand}
+          width={220}
+          height={64}
+          preload={size !== "lg"}
+          unoptimized={cleanLogoUrl.toLowerCase().endsWith(".svg")}
+          className={`${imgSizeClass} w-auto object-contain object-left`}
+        />
+      </span>
+    );
+  }
+
   const iconSize =
     size === "lg"
       ? "h-12 w-12"
@@ -17,6 +48,15 @@ export function BrandLogo({
       : size === "sm"
         ? "text-[18px]"
         : "text-[21px]";
+
+  const splitIndex =
+    cleanBrand.toLowerCase() === "nurshifa"
+      ? 3
+      : cleanBrand.includes(" ")
+        ? cleanBrand.indexOf(" ")
+        : Math.ceil(cleanBrand.length / 2);
+  const firstPart = cleanBrand.slice(0, splitIndex);
+  const secondPart = cleanBrand.slice(splitIndex);
 
   return (
     <span className="inline-flex items-center gap-2 select-none">
@@ -50,8 +90,8 @@ export function BrandLogo({
       <span
         className={`${textSize} font-bold tracking-tight leading-none`}
       >
-        <span className="text-[#212b36]">Nur</span>
-        <span className="text-[#159758]">shifa</span>
+        <span className="text-[#212b36]">{firstPart}</span>
+        {secondPart && <span className="text-[#159758]">{secondPart}</span>}
       </span>
     </span>
   );

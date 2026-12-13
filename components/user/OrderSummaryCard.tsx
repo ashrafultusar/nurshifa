@@ -30,13 +30,13 @@ export function OrderSummaryCard({
         {/* Product Line Item */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] border border-[#dfe3e8] bg-[#f7f8e8]">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] border border-[#dfe3e8] bg-white">
               <Image
                 src={productImage}
                 alt={productName}
                 fill
                 sizes="48px"
-                className="object-cover"
+                className="object-contain p-0.5"
               />
             </div>
             <div className="min-w-0">

@@ -20,15 +20,15 @@ export function ProductShowcase({
   const activeSrc = gallery[safeIndex] ?? image;
 
   return (
-    <div className="order-1 w-full lg:col-start-1 lg:row-start-1 lg:max-w-[536px]">
-      <div className="relative aspect-square w-full overflow-hidden bg-[#f7f8e8] lg:rounded-2xl">
+    <div className="order-1 w-full px-4 pt-3 sm:px-6 lg:col-start-1 lg:row-start-1 lg:max-w-[536px] lg:p-0">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#dfe3e8] bg-white shadow-sm lg:shadow-lp-card">
         <Image
           src={activeSrc}
           alt={name}
           fill
           preload
-          sizes="(max-width: 991px) 100vw, 536px"
-          className="object-cover transition-opacity duration-200"
+          sizes="(max-width: 991px) calc(100vw - 32px), 536px"
+          className="object-contain transition-opacity duration-200"
         />
 
         {gallery.length > 1 && (
@@ -41,7 +41,7 @@ export function ProductShowcase({
                   (safeIndex - 1 + gallery.length) % gallery.length
                 )
               }
-              className="absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[18px] font-bold text-[#212b36] shadow-md transition-transform hover:scale-105 hover:bg-white"
+              className="absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#dfe3e8] bg-white/95 text-[18px] font-bold text-[#212b36] shadow-md transition-transform hover:scale-105 hover:bg-white"
             >
               ‹
             </button>
@@ -49,7 +49,7 @@ export function ProductShowcase({
               type="button"
               aria-label="Next product image"
               onClick={() => setActiveIndex((safeIndex + 1) % gallery.length)}
-              className="absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[18px] font-bold text-[#212b36] shadow-md transition-transform hover:scale-105 hover:bg-white"
+              className="absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#dfe3e8] bg-white/95 text-[18px] font-bold text-[#212b36] shadow-md transition-transform hover:scale-105 hover:bg-white"
             >
               ›
             </button>
@@ -62,7 +62,7 @@ export function ProductShowcase({
 
       {/* Thumbnail strip (only rendered when multiple images exist) */}
       {gallery.length > 1 && (
-        <div className="mt-3 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:px-6 lg:px-0">
+        <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
           {gallery.map((src, idx) => {
             const isActive = idx === safeIndex;
             return (
@@ -71,10 +71,10 @@ export function ProductShowcase({
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`View image ${idx + 1}`}
-                className={`relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-[#f7f8e8] transition-all ${
+                className={`relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-white transition-all ${
                   isActive
                     ? "border-[#159758] ring-2 ring-[#159758]/20"
-                    : "border-[#dfe3e8] opacity-75 hover:opacity-100"
+                    : "border-[#dfe3e8] opacity-80 hover:opacity-100"
                 }`}
               >
                 <Image
@@ -82,7 +82,7 @@ export function ProductShowcase({
                   alt={`${name} thumbnail ${idx + 1}`}
                   fill
                   sizes="64px"
-                  className="object-cover"
+                  className="object-contain p-0.5"
                 />
               </button>
             );

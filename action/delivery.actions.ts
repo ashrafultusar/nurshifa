@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { auth } from "@/auth";
 import type { DeliveryArea } from "@/data/product";
 import {
@@ -52,6 +52,7 @@ export async function createDeliveryAreaAction(input: {
     actorEmail,
   });
 
+  updateTag("storefront");
   revalidatePath("/");
   revalidatePath("/my-nursshifa-dashboard");
   return { ok: true, area };
@@ -101,6 +102,7 @@ export async function updateDeliveryAreaAction(
       return { ok: false, error: "Delivery zone not found." };
     }
 
+    updateTag("storefront");
     revalidatePath("/");
     revalidatePath("/my-nursshifa-dashboard");
     return { ok: true, area };
@@ -129,6 +131,7 @@ export async function deleteDeliveryAreaAction(
       return { ok: false, error: "Delivery zone not found." };
     }
 
+    updateTag("storefront");
     revalidatePath("/");
     revalidatePath("/my-nursshifa-dashboard");
     return { ok: true };

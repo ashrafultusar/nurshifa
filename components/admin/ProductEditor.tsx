@@ -242,7 +242,7 @@ export function ProductEditor({
               Product Images ({images.length})
             </h3>
             <p className="text-[11px] text-[#637381]">
-              Upload 1 image for a clean single photo, or multiple images for a storefront gallery slider.
+              Upload 1 image for a clean single photo, or multiple images for a storefront gallery slider. Recommended: 1080×1080 px (1:1 Square, PNG/JPG/WEBP).
             </p>
           </div>
 
@@ -313,13 +313,13 @@ export function ProductEditor({
                 idx === 0 ? "border-[#159758] ring-2 ring-[#159758]/15" : "border-[#dfe3e8]"
               }`}
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#f7f8e8]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[#f4f6f8] bg-white">
                 <Image
                   src={imgUrl}
                   alt={`Product image ${idx + 1}`}
                   fill
                   sizes="160px"
-                  className="object-cover"
+                  className="object-contain p-1"
                 />
                 {idx === 0 && (
                   <span className="absolute top-1.5 left-1.5 rounded-md bg-[#159758] px-2 py-0.5 text-[10px] font-bold text-white shadow">

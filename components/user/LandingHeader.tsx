@@ -30,6 +30,7 @@ interface LandingHeaderProps {
 
 export function LandingHeader({ siteConfig }: LandingHeaderProps) {
   const brandName = siteConfig?.brandName ?? SITE_CONFIG.brandName;
+  const logoUrl = siteConfig?.logoUrl ?? "";
   const hotlineHref = siteConfig?.hotlineHref ?? SITE_CONFIG.hotlineHref;
   const hotlineDisplay =
     siteConfig?.hotlineDisplay ?? SITE_CONFIG.hotlineDisplay;
@@ -43,7 +44,7 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
       {/* Mobile Header */}
       <div className="flex h-[72px] items-center justify-between px-4 lg:hidden">
         <Link href="/" aria-label={`${brandName} Home`}>
-          <BrandLogo size="sm" />
+          <BrandLogo size="sm" brandName={brandName} logoUrl={logoUrl} />
         </Link>
         <a
           href={hotlineHref}
@@ -58,7 +59,7 @@ export function LandingHeader({ siteConfig }: LandingHeaderProps) {
       <div className="mx-auto hidden h-20 max-w-[1440px] items-center justify-between gap-6 px-20 lg:flex">
         <div className="flex items-center gap-10 xl:gap-12">
           <Link href="/" aria-label={`${brandName} Home`}>
-            <BrandLogo size="md" />
+            <BrandLogo size="md" brandName={brandName} logoUrl={logoUrl} />
           </Link>
 
           <ul

@@ -20,12 +20,12 @@ export interface StorefrontPayload {
 }
 
 /**
- * Cached SEO metadata query for generateMetadata() (compatible with Cache Components).
+ * Cached SEO metadata query for generateMetadata(), sitemap, and manifest.
  */
 export async function getCachedSeoStorefront() {
   "use cache";
-  cacheTag("seo");
-  cacheLife("minutes");
+  cacheTag("seo", "storefront");
+  cacheLife("hours");
   const [product, siteConfig] = await Promise.all([
     getSingleProduct(),
     getPublicSiteProfile(),
@@ -34,7 +34,34 @@ export async function getCachedSeoStorefront() {
 }
 
 /**
- * Live uncached GET query for all storefront data from MongoDB.
+ * High-speed cached storefront query from MongoDB.
+ * Instantly invalidated via updateTag("storefront") whenever Admin updates
+ * product details, images, delivery charges, tracking pixels, or contact info.
+ */
+export async function getCachedStorefrontData(): Promise<StorefrontPayload> {
+  "use cache";
+  cacheTag("storefront", "seo");
+  cacheLife("hours");
+
+  const [product, deliveryAreas, trackingConfig, siteConfig] =
+    await Promise.all([
+      getSingleProduct(),
+      getDeliveryAreas(true),
+      getPublicTrackingConfig(),
+      getPublicSiteProfile(),
+    ]);
+
+  return {
+    product,
+    deliveryAreas:
+      deliveryAreas.length > 0 ? deliveryAreas : DELIVERY_AREAS,
+    trackingConfig,
+    siteConfig,
+  };
+}
+
+/**
+ * Uncached live storefront query (used only when dynamic request-time bypass is needed).
  */
 export async function getLiveStorefrontData(): Promise<StorefrontPayload> {
   await connection();

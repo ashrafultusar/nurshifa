@@ -116,6 +116,7 @@ export interface FakeOrderGuardConfig {
 
 export interface SiteProfileConfig {
   brandName: string;
+  logoUrl: string;
   tagline: string;
   hotlineDisplay: string;
   hotlineHref: string;
@@ -233,6 +234,7 @@ async function ensureSeeded(): Promise<void> {
           blockedPhones: [],
           blockedIpHashes: [],
           brandName: SITE_CONFIG.brandName,
+          logoUrl: "",
           tagline: SITE_CONFIG.tagline,
           hotlineDisplay: SITE_CONFIG.hotlineDisplay,
           hotlineHref: SITE_CONFIG.hotlineHref,
@@ -424,6 +426,7 @@ function mapSettings(doc: ISiteSettingsDoc | null): AdminSettingsConfig {
     blockedPhones: doc?.blockedPhones ?? [],
     blockedIpHashes: doc?.blockedIpHashes ?? [],
     brandName: doc?.brandName || SITE_CONFIG.brandName,
+    logoUrl: doc?.logoUrl ?? "",
     tagline: doc?.tagline || SITE_CONFIG.tagline,
     hotlineDisplay: doc?.hotlineDisplay || SITE_CONFIG.hotlineDisplay,
     hotlineHref: doc?.hotlineHref || SITE_CONFIG.hotlineHref,
@@ -572,6 +575,7 @@ export async function getPublicSiteProfile(): Promise<SiteProfileConfig> {
   const s = await getAdminSettings();
   return {
     brandName: s.brandName,
+    logoUrl: s.logoUrl,
     tagline: s.tagline,
     hotlineDisplay: s.hotlineDisplay,
     hotlineHref: s.hotlineHref,

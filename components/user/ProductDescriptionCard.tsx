@@ -2,16 +2,22 @@ import React from "react";
 import { CheckBadgeIcon, LeafIcon } from "./Icons";
 
 interface ProductDescriptionCardProps {
+  productName?: string;
   description: string;
   highlights: string[];
   howToUse: string;
 }
 
 export function ProductDescriptionCard({
+  productName,
   description,
   highlights,
   howToUse,
 }: ProductDescriptionCardProps) {
+  const shortProductTitle = productName
+    ? productName.split("-")[0]?.split("(")[0]?.trim() || productName
+    : "প্রোডাক্ট";
+
   return (
     <section
       aria-label="Product description"
@@ -38,7 +44,7 @@ export function ProductDescriptionCard({
       {highlights.length > 0 && (
         <div className="mt-4">
           <h3 className="text-[13px] font-bold text-[#212b36]">
-            কেন প্রাইমাল গোল্ড সেরা?
+            কেন {shortProductTitle} সেরা?
           </h3>
           <ul className="mt-2.5 space-y-2">
             {highlights.map((item) => (

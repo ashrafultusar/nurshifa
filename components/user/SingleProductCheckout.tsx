@@ -231,7 +231,7 @@ export function SingleProductCheckout({
           />
 
           {/* Right Column (Spans Rows 1-2): Checkout Card */}
-          <section className="relative order-2 -mt-4 rounded-t-2xl bg-white px-4 pt-6 pb-8 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:rounded-2xl lg:p-7 lg:shadow-lp-card">
+          <section className="relative order-2 mx-4 mt-3 rounded-2xl border border-[#dfe3e8] bg-white px-4 pt-6 pb-8 shadow-sm sm:mx-6 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:border-0 lg:p-7 lg:shadow-lp-card">
             <form
               id="order-form"
               noValidate
@@ -383,6 +383,7 @@ export function SingleProductCheckout({
 
           {/* Left Column Row 2 (Desktop) / Below Checkout (Mobile): Product Description */}
           <ProductDescriptionCard
+            productName={product.name}
             description={product.description}
             highlights={product.highlights}
             howToUse={product.howToUse}

@@ -18,6 +18,7 @@ interface LandingFooterProps {
 export function LandingFooter({ siteConfig }: LandingFooterProps) {
   const cfg = siteConfig ?? {
     ...SITE_CONFIG,
+    logoUrl: "",
     trustSignals: [],
   };
 
@@ -28,10 +29,10 @@ export function LandingFooter({ siteConfig }: LandingFooterProps) {
           {/* Brand & Socials */}
           <div className="max-w-[285px]">
             <div className="hidden lg:block">
-              <BrandLogo size="lg" />
+              <BrandLogo size="lg" brandName={cfg.brandName} logoUrl={cfg.logoUrl} />
             </div>
             <div className="lg:hidden">
-              <BrandLogo size="md" />
+              <BrandLogo size="md" brandName={cfg.brandName} logoUrl={cfg.logoUrl} />
             </div>
             <p className="typo-body2 mt-4 text-[#637381]">{cfg.tagline}</p>
             <div className="mt-5 flex items-center gap-3">

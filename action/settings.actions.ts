@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/auth";
 import {
   AdminSettingsConfig,
@@ -10,7 +10,17 @@ import {
   updateTrackingSettings,
 } from "@/db/store";
 import { normalizeBdPhone } from "@/lib/fake-order-guard";
+import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import { BD_PHONE_REGEX, EMAIL_REGEX, sanitizeText } from "@/lib/validation";
+
+const LOGO_ALLOWED_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/svg+xml",
+]);
+const LOGO_MAX_BYTES = 4 * 1024 * 1024;
 
 const META_PIXEL_REGEX = /^\d{10,20}$/;
 const GTM_REGEX = /^GTM-[A-Z0-9]{4,14}$/i;
@@ -94,6 +104,8 @@ export async function updateTrackingSettingsAction(input: {
     actorEmail
   );
 
+  updateTag("storefront");
+  revalidateTag("seo", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/my-nursshifa-dashboard");
   return { ok: true, settings };
@@ -176,13 +188,74 @@ export async function togglePhoneBlacklistAction(input: {
   return { ok: true, settings };
 }
 
+function sanitizeSafeHref(
+  raw: string | undefined,
+  fallback: string
+): string {
+  const cleaned = sanitizeText(raw, 300);
+  if (!cleaned) return fallback;
+  if (
+    cleaned.startsWith("https://") ||
+    cleaned.startsWith("http://") ||
+    cleaned.startsWith("/") ||
+    cleaned.startsWith("#") ||
+    cleaned.startsWith("tel:") ||
+    cleaned.startsWith("mailto:")
+  ) {
+    return cleaned;
+  }
+  return fallback;
+}
+
+export async function uploadSiteLogoAction(
+  formData: FormData
+): Promise<{ ok: boolean; url?: string; error?: string }> {
+  const actorEmail = await requireAdminEmail();
+  if (!actorEmail) {
+    return { ok: false, error: "Unauthorized: Admin access required." };
+  }
+
+  try {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) {
+      return { ok: false, error: "Logo image file is required." };
+    }
+
+    if (!LOGO_ALLOWED_TYPES.has(file.type)) {
+      return {
+        ok: false,
+        error: "Only PNG, JPG, WEBP, AVIF, or SVG logos are supported.",
+      };
+    }
+
+    if (file.size > LOGO_MAX_BYTES) {
+      return { ok: false, error: "Logo image must be 4MB or smaller." };
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const uploaded = await uploadImageToCloudinary(buffer, "nurshifa/logo");
+    return { ok: true, url: uploaded.url };
+  } catch {
+    return { ok: false, error: "Logo upload to Cloudinary failed." };
+  }
+}
+
 export async function updateSiteProfileAction(input: {
   brandName: string;
+  logoUrl?: string;
   tagline: string;
   hotlineDisplay: string;
+  telesalesNumbers?: Array<{ display: string }>;
   email: string;
   address: string;
+  addressHref?: string;
   copyright: string;
+  socials?: Array<{ name: string; href: string }>;
+  trustSignals?: Array<{
+    id: "natural" | "cod" | "delivery" | "trusted";
+    label: string;
+    xlOnly?: boolean;
+  }>;
 }): Promise<{ ok: boolean; settings?: AdminSettingsConfig; error?: string }> {
   const actorEmail = await requireAdminEmail();
   if (!actorEmail) {
@@ -190,6 +263,10 @@ export async function updateSiteProfileAction(input: {
   }
 
   const brandName = sanitizeText(input.brandName, 60);
+  const logoUrl =
+    input.logoUrl !== undefined
+      ? sanitizeSafeHref(input.logoUrl, "")
+      : undefined;
   const tagline = sanitizeText(input.tagline, 240);
   const hotlineDisplay = sanitizeText(input.hotlineDisplay, 32);
   const email = sanitizeText(input.email, 120);
@@ -204,22 +281,82 @@ export async function updateSiteProfileAction(input: {
   }
 
   const cleanPhone = hotlineDisplay.replace(/[^\d+]/g, "");
+  const fallbackMapHref = address
+    ? `https://maps.google.com/?q=${encodeURIComponent(address)}`
+    : "#";
+  const addressHref = sanitizeSafeHref(input.addressHref, fallbackMapHref);
+
+  const telesalesNumbers = Array.isArray(input.telesalesNumbers)
+    ? input.telesalesNumbers
+        .map((item) => {
+          const display = sanitizeText(item.display, 32);
+          const digits = display.replace(/[^\d+]/g, "");
+          return display && digits
+            ? { display, href: `tel:${digits}` }
+            : null;
+        })
+        .filter((x): x is { display: string; href: string } => x !== null)
+    : undefined;
+
+  const socials = Array.isArray(input.socials)
+    ? input.socials
+        .map((item) => {
+          const name = sanitizeText(item.name, 40);
+          const href = sanitizeSafeHref(item.href, "");
+          return name && href ? { name, href } : null;
+        })
+        .filter((x): x is { name: string; href: string } => x !== null)
+    : undefined;
+
+  const allowedTrustIds = new Set(["natural", "cod", "delivery", "trusted"]);
+  const trustSignals = Array.isArray(input.trustSignals)
+    ? input.trustSignals
+        .map((item) => {
+          const label = sanitizeText(item.label, 50);
+          if (!allowedTrustIds.has(item.id) || !label) return null;
+          return {
+            id: item.id,
+            label,
+            xlOnly: Boolean(item.xlOnly),
+          };
+        })
+        .filter(
+          (
+            x
+          ): x is {
+            id: "natural" | "cod" | "delivery" | "trusted";
+            label: string;
+            xlOnly: boolean;
+          } => x !== null
+        )
+    : undefined;
+
   const settings = await updateSiteProfile(
     {
       brandName,
+      ...(logoUrl !== undefined ? { logoUrl } : {}),
       tagline,
       hotlineDisplay,
       hotlineHref: `tel:${cleanPhone}`,
+      ...(telesalesNumbers !== undefined ? { telesalesNumbers } : {}),
       email,
       address,
-      addressHref: `https://maps.google.com/?q=${encodeURIComponent(address)}`,
+      addressHref,
       copyright,
+      ...(socials !== undefined ? { socials } : {}),
+      ...(trustSignals !== undefined && trustSignals.length > 0
+        ? { trustSignals }
+        : {}),
     },
     actorEmail
   );
 
+  updateTag("storefront");
+  updateTag("seo");
   revalidateTag("seo", { expire: 0 });
   revalidatePath("/");
+  revalidatePath("/manifest.webmanifest");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/my-nursshifa-dashboard");
   return { ok: true, settings };
 }
