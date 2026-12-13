@@ -1,0 +1,225 @@
+export interface ProductVariant {
+  id: string;
+  label: string;
+  weightText: string;
+  price: number;
+  originalPrice: number;
+  inStock: boolean;
+}
+
+export interface SingleProduct {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  howToUse: string;
+  image: string;
+  images: string[];
+  variants: ProductVariant[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+}
+
+export interface DeliveryArea {
+  id: string;
+  label: string;
+  charge: number;
+  estimatedDays?: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface TrustSignal {
+  id: "natural" | "cod" | "delivery" | "trusted";
+  label: string;
+  xlOnly?: boolean;
+}
+
+export const SINGLE_PRODUCT: SingleProduct = {
+  id: "primal-gold-01",
+  slug: "primal-gold",
+  name: "Primal Gold (প্রাইমাল গোল্ড) - মধু, নাটস ও হারবাল মিক্সড",
+  subtitle:
+    "প্রকৃতির মহামূল্যবান উপাদান ও সুপারফুড গুলোর মেলবন্ধনে তৈরি সুস্বাস্থ্য ও স্ট্যামিনার পাওয়ারহাউজ। 💪",
+  description:
+    "প্রাইমাল গোল্ড (Primal Gold) হলো প্রাকৃতিক খাঁটি মধু, বাছাইকৃত প্রিমিয়াম নাটস এবং উপকারী ভেষজ উপাদানের এক অনন্য সমন্বয়। প্রতিদিনকার কর্মব্যস্ত জীবনে শরীরের শক্তি, রোগ প্রতিরোধ ক্ষমতা ও স্বাভাবিক স্ট্যামিনা ধরে রাখতে এটি সম্পূর্ণ প্রাকৃতিক ও নিরাপদ সুপারফুড হিসেবে কাজ করে।",
+  highlights: [
+    "১০০% খাঁটি প্রাকৃতিক মধু, কাঠবাদাম, কাজুবাদাম, পেস্তা ও আখরোটের সমৃদ্ধ মিশ্রণ",
+    "প্রাকৃতিক সুপারফুড ও হারবাল উপাদানে ভরপুর — তাৎক্ষণিক এনার্জি ও স্ট্যামিনা জোগায়",
+    "কোনো প্রকার কৃত্রিম চিনি, কেমিক্যাল, রঙ বা প্রিজারভেটিভ ছাড়াই প্রস্তুত",
+    "হজমশক্তি, শারীরিক দুর্বলতা দূর করতে এবং সামগ্রিক সুস্থতায় কার্যকর",
+  ],
+  howToUse:
+    "প্রতিদিন সকালে খালি পেটে অথবা রাতে ঘুমানোর আগে ১ থেকে ২ চা চামচ সরাসরি অথবা হালকা গরম দুধ/পানির সাথে মিশিয়ে সেবন করুন।",
+  image: "/images/primal-gold.webp",
+  images: ["/images/primal-gold.webp"],
+  seoTitle:
+    "Primal Gold (প্রাইমাল গোল্ড) - মধু, নাটস ও হারবাল মিক্সড | Nurshifa",
+  seoDescription:
+    "খাঁটি প্রাকৃতিক মধু, প্রিমিয়াম নাটস ও হারবাল সুপারফুডের সমন্বয়ে তৈরি Primal Gold অর্ডার করুন Nurshifa থেকে। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।",
+  seoKeywords: [
+    "Primal Gold",
+    "প্রাইমাল গোল্ড",
+    "Honey Nuts Mix",
+    "Herbal Honey Bangladesh",
+    "Nurshifa",
+  ],
+  variants: [
+    {
+      id: "450gm",
+      label: "450gm",
+      weightText: "450gm",
+      price: 950,
+      originalPrice: 1200,
+      inStock: true,
+    },
+    {
+      id: "900gm",
+      label: "900gm",
+      weightText: "900gm",
+      price: 1500,
+      originalPrice: 2000,
+      inStock: true,
+    },
+  ],
+};
+
+export const DELIVERY_AREAS: DeliveryArea[] = [
+  {
+    id: "inside-dhaka",
+    label: "Inside Dhaka",
+    charge: 60,
+    estimatedDays: "1-2 Days",
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: "sub-dhaka",
+    label: "Sub Dhaka",
+    charge: 70,
+    estimatedDays: "2-3 Days",
+    sortOrder: 2,
+    isActive: true,
+  },
+  {
+    id: "outside-dhaka",
+    label: "Outside Dhaka",
+    charge: 100,
+    estimatedDays: "2-4 Days",
+    sortOrder: 3,
+    isActive: true,
+  },
+];
+
+export const TRUST_SIGNALS: TrustSignal[] = [
+  { id: "natural", label: "100% Natural" },
+  { id: "cod", label: "Cash on Delivery" },
+  { id: "delivery", label: "Fast Delivery" },
+  { id: "trusted", label: "Trusted by 10,000+ Customers", xlOnly: true },
+];
+
+export const SITE_CONFIG = {
+  brandName: "Nurshifa",
+  tagline:
+    "Pure organic honey & foods, sourced from nature for your family's health.",
+  hotlineDisplay: "09613-821489",
+  hotlineHref: "tel:09613821489",
+  telesalesNumbers: [
+    { display: "09610-952952", href: "tel:+8809610952952" },
+    { display: "09610-953953", href: "tel:+8809610953953" },
+  ],
+  email: "corporate@nurshifa.com",
+  address: "Bosila Future Town, Mohammadpur, Dhaka-1207",
+  addressHref:
+    "https://maps.google.com/?q=Bosila+Future+Town+Mohammadpur+Dhaka+1207",
+  copyright:
+    "Copyright © Nurshifa 2026 – All Rights Reserved | Pure Natural & Herbal Store",
+  quickLinks: [
+    { label: "Contact us", href: "#order-form" },
+    { label: "About us", href: "#top" },
+    { label: "Order Tracking", href: "#order-form" },
+    { label: "Blog", href: "#top" },
+    { label: "Careers", href: "#top" },
+    { label: "Corporate orders", href: "#order-form" },
+  ],
+  supportLinks: [
+    { label: "Shipping", href: "#order-form" },
+    { label: "Returns & refunds", href: "#order-form" },
+    { label: "Privacy policy", href: "#privacy-notice" },
+    { label: "Terms & conditions", href: "#privacy-notice" },
+    { label: "FAQ", href: "#top" },
+  ],
+  socials: [
+    { name: "Facebook", href: "https://www.facebook.com" },
+    { name: "Instagram", href: "https://www.instagram.com" },
+    { name: "LinkedIn", href: "https://www.linkedin.com" },
+    { name: "YouTube", href: "https://www.youtube.com" },
+  ],
+};
+
+export interface AdminSampleOrder {
+  id: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  variant: string;
+  quantity: number;
+  deliveryArea: string;
+  total: number;
+  status: "Pending" | "Confirmed" | "Shipped" | "Delivered";
+  createdAt: string;
+}
+
+export const ADMIN_SAMPLE_ORDERS: AdminSampleOrder[] = [
+  {
+    id: "ORD-1042",
+    customerName: "তানভীর আহমেদ",
+    phone: "01712-445566",
+    address: "House 14, Road 6, Dhanmondi, Dhaka",
+    variant: "900gm",
+    quantity: 1,
+    deliveryArea: "Inside Dhaka",
+    total: 1560,
+    status: "Confirmed",
+    createdAt: "2026-12-13 10:45 AM",
+  },
+  {
+    id: "ORD-1041",
+    customerName: "সাদিয়া ইসলাম",
+    phone: "01819-332211",
+    address: "Sector 11, Uttara, Dhaka",
+    variant: "450gm",
+    quantity: 2,
+    deliveryArea: "Inside Dhaka",
+    total: 1960,
+    status: "Pending",
+    createdAt: "2026-12-13 09:20 AM",
+  },
+  {
+    id: "ORD-1040",
+    customerName: "মাহমুদুল হাসান",
+    phone: "01911-778899",
+    address: "Savar Bazar, Dhaka",
+    variant: "450gm",
+    quantity: 1,
+    deliveryArea: "Sub Dhaka",
+    total: 1020,
+    status: "Shipped",
+    createdAt: "2026-12-12 06:15 PM",
+  },
+  {
+    id: "ORD-1039",
+    customerName: "রাফিউল করিম",
+    phone: "01675-990011",
+    address: "Agrabad C/A, Chattogram",
+    variant: "900gm",
+    quantity: 2,
+    deliveryArea: "Outside Dhaka",
+    total: 3100,
+    status: "Delivered",
+    createdAt: "2026-12-12 02:10 PM",
+  },
+];
