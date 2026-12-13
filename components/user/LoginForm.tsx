@@ -9,11 +9,15 @@ import { BrandLogo, MailOutlineIcon } from "./Icons";
 interface LoginFormProps {
   currentUserEmail?: string | null;
   currentUserRole?: string | null;
+  brandName?: string;
+  logoUrl?: string;
 }
 
 export function LoginForm({
   currentUserEmail,
   currentUserRole,
+  brandName = "Nurshifa",
+  logoUrl = "",
 }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -88,13 +92,10 @@ export function LoginForm({
   return (
     <div className="w-full max-w-[440px] rounded-2xl border border-[#dfe3e8] bg-white p-6 shadow-lp-card sm:p-8">
       <div className="flex flex-col items-center text-center">
-        <Link href="/" aria-label="Nurshifa Storefront">
-          <BrandLogo size="md" />
+        <Link href="/" aria-label={`${brandName} Storefront`}>
+          <BrandLogo size="md" brandName={brandName} logoUrl={logoUrl} />
         </Link>
-        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[11px] font-bold tracking-wide text-[#007b55] uppercase">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#159758]" />
-          NextAuth Protected Portal
-        </div>
+       
         <h1 className="ff-georgia mt-3 text-[24px] font-bold text-[#212b36]">
           Sign in to your account
         </h1>
@@ -196,37 +197,15 @@ export function LoginForm({
         </button>
       </form>
 
-      {/* Quick Demo Credentials */}
-      <div className="mt-5 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-3.5 text-[12px] text-[#637381]">
-        <p className="font-semibold text-[#212b36]">Demo Accounts (Local)</p>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span>
-            Admin: <code className="text-[#212b36]">admin@nurshifa.com</code> /{" "}
-            <code className="text-[#212b36]">Admin@1234</code>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail("admin@nurshifa.com");
-              setPassword("Admin@1234");
-            }}
-            className="cursor-pointer font-semibold text-[#159758] hover:underline"
-          >
-            Fill Admin
-          </button>
-        </div>
-      </div>
+    
 
       <div className="mt-5 flex items-center justify-between border-t border-[#f4f6f8] pt-4 text-[13px]">
         <Link href="/" className="font-medium text-[#637381] hover:text-[#212b36]">
           ← Back to Store
         </Link>
-        <Link
-          href="/register"
-          className="font-semibold text-[#159758] hover:underline"
-        >
-          Create account →
-        </Link>
+        <span className="text-[11px] font-medium text-[#919eab]">
+          Admin registration inside Dashboard
+        </span>
       </div>
     </div>
   );

@@ -105,8 +105,16 @@ body {
 }
 
 .btn-shake:hover,
-.btn-shake:focus-visible {
+.btn-shake:focus-visible,
+.btn-shake:disabled {
   animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-shake,
+  .animate-modal-pop {
+    animation: none;
+  }
 }
 
 @keyframes lp-modal-pop {

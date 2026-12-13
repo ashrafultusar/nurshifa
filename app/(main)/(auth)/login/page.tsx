@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import { getCachedSeoStorefront } from "@/lib/queries";
 import { LoginForm } from "@/components/user/LoginForm";
 
 export const metadata: Metadata = {
@@ -11,11 +12,16 @@ export const metadata: Metadata = {
 
 async function LoginContent() {
   await connection();
-  const session = await auth();
+  const [session, seoStorefront] = await Promise.all([
+    auth(),
+    getCachedSeoStorefront().catch(() => null),
+  ]);
   return (
     <LoginForm
       currentUserEmail={session?.user?.email}
       currentUserRole={session?.user?.role}
+      brandName={seoStorefront?.siteConfig.brandName}
+      logoUrl={seoStorefront?.siteConfig.logoUrl}
     />
   );
 }
