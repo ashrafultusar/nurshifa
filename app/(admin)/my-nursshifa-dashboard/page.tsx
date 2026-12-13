@@ -1,60 +1,54 @@
 import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { AdminPageSkeleton } from "@/components/admin/AdminPageSkeleton";
+import { OverviewRouteView } from "@/components/admin/AdminSectionViews";
 import { getAdminDashboardData } from "@/lib/queries";
-import { type AdminTab, AdminWorkspace } from "@/components/admin/AdminWorkspace";
 
-const VALID_TABS = new Set<AdminTab>([
-  "overview",
-  "orders",
-  "product",
-  "delivery",
-  "tracking",
-  "fakeguard",
-  "site",
-  "security",
-]);
+const TAB_TO_ROUTE: Record<string, string> = {
+  orders: "/my-nursshifa-dashboard/orders",
+  product: "/my-nursshifa-dashboard/product",
+  delivery: "/my-nursshifa-dashboard/delivery",
+  tracking: "/my-nursshifa-dashboard/tracking",
+  fakeguard: "/my-nursshifa-dashboard/fake-guard",
+  "fake-guard": "/my-nursshifa-dashboard/fake-guard",
+  site: "/my-nursshifa-dashboard/site",
+  security: "/my-nursshifa-dashboard/security",
+};
 
-async function AdminDashboardLoader({
-  searchParamsPromise,
+async function OverviewContent({
+  searchParams,
 }: {
-  searchParamsPromise: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const [result, params] = await Promise.all([
-    getAdminDashboardData(),
-    searchParamsPromise,
-  ]);
+  const params = await searchParams;
+  const legacyTab = params?.tab;
+  if (legacyTab && TAB_TO_ROUTE[legacyTab]) {
+    redirect(TAB_TO_ROUTE[legacyTab]);
+  }
 
+  const result = await getAdminDashboardData();
   if (!result) {
     redirect("/login?callbackUrl=/my-nursshifa-dashboard");
   }
 
-  const rawTab = params?.tab as AdminTab | undefined;
-  const initialTab: AdminTab =
-    rawTab && VALID_TABS.has(rawTab) ? rawTab : "overview";
-
   return (
-    <AdminWorkspace
-      initialData={result.snapshot}
-      currentAdmin={result.currentAdmin}
-      initialTab={initialTab}
+    <OverviewRouteView
+      orders={result.snapshot.orders}
+      blockedAttempts={result.snapshot.blockedAttempts}
+      deliveryAreas={result.snapshot.deliveryAreas}
+      product={result.snapshot.product}
     />
   );
 }
 
-export default function AdminDashboardPage({
+export default function AdminOverviewPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f4f6f8] text-[14px] font-semibold text-[#637381]">
-          Loading secured admin console...
-        </div>
-      }
-    >
-      <AdminDashboardLoader searchParamsPromise={searchParams} />
+    <Suspense fallback={<AdminPageSkeleton />}>
+      <OverviewContent searchParams={searchParams} />
     </Suspense>
   );
 }

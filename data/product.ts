@@ -7,6 +7,47 @@ export interface ProductVariant {
   inStock: boolean;
 }
 
+export interface ProductIngredientRow {
+  name: string;
+  benefit: string;
+}
+
+export interface ProductComparisonRow {
+  left: string;
+  right: string;
+}
+
+export interface ProductRichDescription {
+  descriptionImageTitle?: string;
+  descriptionImage?: string;
+  descriptionImages?: string[];
+  useCustomHtml?: boolean;
+  customHtml?: string;
+  ingredientsTitle?: string;
+  ingredients?: ProductIngredientRow[];
+  highlightsTitle?: string;
+  comparisonTitle?: string;
+  comparisonLeftHeader?: string;
+  comparisonRightHeader?: string;
+  comparisonRows?: ProductComparisonRow[];
+  howToUseTitle?: string;
+  cautionNote?: string;
+  benefitsTitle?: string;
+  benefits?: string[];
+  trustTitle?: string;
+  trustPoints?: string[];
+  deliverySupportTitle?: string;
+  deliverySupportPoints?: string[];
+  sloganTitle?: string;
+  slogan?: string;
+  shippingTabTitle?: string;
+  shippingPaymentOptions?: string[];
+  shippingTabNote?: string;
+  returnPolicyPoints?: string[];
+  returnExcludedPoints?: string[];
+  returnSteps?: string[];
+}
+
 export interface SingleProduct {
   id: string;
   slug: string;
@@ -15,6 +56,7 @@ export interface SingleProduct {
   description: string;
   highlights: string[];
   howToUse: string;
+  richDescription?: ProductRichDescription;
   image: string;
   images: string[];
   variants: ProductVariant[];
@@ -54,6 +96,100 @@ export const SINGLE_PRODUCT: SingleProduct = {
   ],
   howToUse:
     "প্রতিদিন সকালে খালি পেটে অথবা রাতে ঘুমানোর আগে ১ থেকে ২ চা চামচ সরাসরি অথবা হালকা গরম দুধ/পানির সাথে মিশিয়ে সেবন করুন।",
+  richDescription: {
+    descriptionImageTitle: "ল্যাব টেস্ট রিপোর্ট ও সার্টিফিকেট:-",
+    descriptionImage: "",
+    descriptionImages: [],
+    useCustomHtml: false,
+    customHtml: "",
+    ingredientsTitle: "🌿 মূল উপাদানসমূহ ও তাদের গুণাগুণ:",
+    ingredients: [
+      {
+        name: "খাঁটি প্রাকৃতিক মধু",
+        benefit: "তাৎক্ষণিক এনার্জি জোগায় ও রোগ প্রতিরোধ ক্ষমতা বাড়ায়",
+      },
+      {
+        name: "কাঠবাদাম ও কাজুবাদাম",
+        benefit: "শারীরিক শক্তি, স্ট্যামিনা ও মস্তিষ্কের কর্মক্ষমতা বৃদ্ধি করে",
+      },
+      {
+        name: "পেস্তা ও আখরোট",
+        benefit: "হৃদ্‌স্বাস্থ্য ভালো রাখে ও শরীরের পুষ্টি ঘাটতি পূরণ করে",
+      },
+      {
+        name: "কালোজিরা ও ভেষজ উপাদান",
+        benefit: "রোগ প্রতিরোধ ক্ষমতা জোরদার করে ও হজমশক্তি বাড়ায়",
+      },
+      {
+        name: "প্রাকৃতিক সুপারফুড মিক্স",
+        benefit: "ক্লান্তি ও দুর্বলতা দূর করে শরীরকে চাঙা রাখে",
+      },
+    ],
+    highlightsTitle: "✅ কেন Primal Gold আলাদা?",
+    comparisonTitle: "⚖️ সাধারণ পণ্য বনাম Primal Gold:",
+    comparisonLeftHeader: "⚠️ সাধারণ মিক্স",
+    comparisonRightHeader: "🌿 Primal Gold",
+    comparisonRows: [
+      {
+        left: "চিনি বা ভেজাল সিরাপ মিশ্রিত থাকে",
+        right: "১০০% খাঁটি প্রাকৃতিক মধু ও বাছাইকৃত নাটস",
+      },
+      {
+        left: "কৃত্রিম ফ্লেভার ও প্রিজারভেটিভযুক্ত",
+        right: "সম্পূর্ণ কেমিক্যাল ও প্রিজারভেটিভ মুক্ত",
+      },
+      {
+        left: "সাময়িক স্বাদ, দীর্ঘমেয়াদী পুষ্টি কম",
+        right: "নিয়মিত সেবনে শক্তি, হজম ও ইমিউনিটি বাড়ায়",
+      },
+    ],
+    howToUseTitle: "🧾 সেবন পদ্ধতি:",
+    cautionNote:
+      "ডায়াবেটিস বা গুরুতর স্বাস্থ্য সমস্যা থাকলে চিকিৎসকের পরামর্শ অনুযায়ী সেবন করুন। ১ বছরের কম বয়সী শিশুদের জন্য প্রযোজ্য নয়।",
+    benefitsTitle: "👩‍⚕️ যেসব ক্ষেত্রে কার্যকর:",
+    benefits: [
+      "✅ শারীরিক দুর্বলতা ও ক্লান্তি দূর করে",
+      "✅ স্বাভাবিক এনার্জি ও স্ট্যামিনা বৃদ্ধি করে",
+      "✅ রোগ প্রতিরোধ ক্ষমতা (Immunity) শক্তিশালী করে",
+      "✅ হজমশক্তি ও শরীরের পুষ্টি শোষণ উন্নত করে",
+      "✅ কর্মব্যস্ত দিনের মানসিক ও শারীরিক সতেজতা ধরে রাখে",
+      "✅ কোনো কৃত্রিম চিনি বা কেমিক্যাল ছাড়াই সম্পূর্ণ প্রাকৃতিক",
+    ],
+    trustTitle: "🤝 বিশ্বাসযোগ্যতা ও গ্রাহক প্রতিক্রিয়া:",
+    trustPoints: [
+      "🔹 ১০,০০০+ সন্তুষ্ট গ্রাহকের আস্থা",
+      "🔹 সারাদেশে নিয়মিত ক্রেতাদের পজিটিভ রিভিউ",
+      "🔹 শতভাগ প্রাকৃতিক মান যাচাইকৃত সুপারফুড",
+    ],
+    deliverySupportTitle: "🚚 Delivery & Support:",
+    deliverySupportPoints: [
+      "📦 সারাদেশে ক্যাশ অন ডেলিভারি সুবিধা",
+      "⏱️ ১–৪ কার্যদিবসের মধ্যে দ্রুত হোম ডেলিভারি",
+    ],
+    sloganTitle: "🟢 স্লোগান:",
+    slogan: "প্রাকৃতিক শক্তির বিশুদ্ধ উৎস – Primal Gold প্রতিদিন!",
+    shippingTabTitle: "ডেলিভারি সময়সূচি (বাংলাদেশ)",
+    shippingPaymentOptions: [
+      "ক্যাশ অন ডেলিভারি (COD) — পণ্য হাতে পেয়ে টাকা পরিশোধ",
+    ],
+    shippingTabNote:
+      "নোট: সরকারি ছুটি বা বিশেষ পরিস্থিতিতে ডেলিভারি সময় কিছুটা বাড়তে পারে।",
+    returnPolicyPoints: [
+      "ডেলিভারির ৭ দিনের মধ্যে রিটার্ন/এক্সচেঞ্জের আবেদন করতে হবে",
+      "পণ্য অবশ্যই আনওপেনড, আনইউজড এবং আসল প্যাকেজিংসহ হতে হবে",
+      "ভুল/ড্যামেজ/ডিফেক্টিভ পণ্য পেলে কুরিয়ার রিসিপ্টসহ জানান",
+    ],
+    returnExcludedPoints: [
+      "কনসিউমেবল/ফুড/হার্বাল পণ্য খোলা থাকলে",
+      "মেয়াদোত্তীর্ণ পণ্য (ডেলিভারির পরে দীর্ঘদিন রেখে দেওয়া)",
+      "ব্যবহৃত বা ক্ষতিগ্রস্ত সিলযুক্ত পণ্য",
+    ],
+    returnSteps: [
+      "হটলাইনে কল করে অর্ডার আইডি দিয়ে জানান",
+      "পণ্যটি নিরাপদে প্যাক করে আমাদের নির্দেশিত ঠিকানায় পাঠান",
+      "যাচাই সম্পন্ন হলে দ্রুত রিফান্ড বা রিপ্লেসমেন্ট পাঠানো হবে",
+    ],
+  },
   image: "/images/primal-gold.webp",
   images: ["/images/primal-gold.webp"],
   seoTitle:

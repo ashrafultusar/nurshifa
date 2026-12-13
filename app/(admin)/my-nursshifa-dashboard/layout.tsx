@@ -2,6 +2,8 @@ import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { getAdminNavCounts } from "@/db/store";
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   await connection();
@@ -12,7 +14,22 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   if (session.user.role !== "admin") {
     redirect("/login?error=AccessDenied");
   }
-  return <>{children}</>;
+
+  const counts = await getAdminNavCounts();
+
+  return (
+    <AdminShell
+      currentAdmin={{
+        id: session.user.id,
+        name: session.user.name ?? "Admin",
+        email: session.user.email ?? "",
+        role: session.user.role,
+      }}
+      counts={counts}
+    >
+      {children}
+    </AdminShell>
+  );
 }
 
 export default function AdminDashboardLayout({

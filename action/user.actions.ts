@@ -49,7 +49,7 @@ export async function createUserByAdminAction(input: {
       actorEmail: session.user.email ?? "admin",
     });
 
-    revalidatePath("/my-nursshifa-dashboard");
+    revalidatePath("/my-nursshifa-dashboard", "layout");
     return { ok: true, user };
   } catch (err) {
     if (err instanceof Error && err.message === "EMAIL_EXISTS") {
@@ -98,6 +98,6 @@ export async function updateUserAccessAction(
     return { ok: false, error: "User not found." };
   }
 
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, user: updated };
 }

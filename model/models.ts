@@ -1,5 +1,7 @@
 import mongoose, { Model, Schema } from "mongoose";
 
+import type { ProductRichDescription } from "@/data/product";
+
 export interface IUserDoc {
   userId: string;
   name: string;
@@ -29,6 +31,7 @@ export interface IProductDoc {
   description: string;
   highlights: string[];
   howToUse: string;
+  richDescription?: ProductRichDescription | null;
   image: string;
   images: string[];
   variants: IProductVariantDoc[];
@@ -109,6 +112,18 @@ export interface ISiteSettingsDoc {
   tagline: string;
   hotlineDisplay: string;
   hotlineHref: string;
+  callNowNumber?: string;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  floatingSupportMode?: "call" | "whatsapp";
+  headerOrderLabel?: string;
+  checkoutButtonLabel?: string;
+  callButtonLabel?: string;
+  whatsappButtonLabel?: string;
+  contactPromptText?: string;
+  privacyNoticeText?: string;
+  orderSuccessTitle?: string;
+  orderSuccessSubtitle?: string;
   telesalesNumbers: Array<{ display: string; href: string }>;
   email: string;
   address: string;
@@ -190,6 +205,7 @@ const ProductSchema = new Schema<IProductDoc>(
     description: { type: String, required: true },
     highlights: { type: [String], default: [] },
     howToUse: { type: String, default: "" },
+    richDescription: { type: Schema.Types.Mixed, default: null },
     image: { type: String, required: true },
     images: { type: [String], default: [] },
     variants: { type: [ProductVariantSchema], required: true },
@@ -278,6 +294,31 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDoc>(
     tagline: { type: String, default: "" },
     hotlineDisplay: { type: String, default: "09613-821489" },
     hotlineHref: { type: String, default: "tel:09613821489" },
+    callNowNumber: { type: String, default: "" },
+    whatsappNumber: { type: String, default: "" },
+    whatsappMessage: { type: String, default: "" },
+    floatingSupportMode: { type: String, default: "whatsapp" },
+    headerOrderLabel: { type: String, default: "Order Now" },
+    checkoutButtonLabel: { type: String, default: "অর্ডার কনফার্ম করুন" },
+    callButtonLabel: { type: String, default: "Call Now" },
+    whatsappButtonLabel: { type: String, default: "WhatsApp" },
+    contactPromptText: {
+      type: String,
+      default: "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন",
+    },
+    privacyNoticeText: {
+      type: String,
+      default:
+        "Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our privacy policy.",
+    },
+    orderSuccessTitle: {
+      type: String,
+      default: "ধন্যবাদ! আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে",
+    },
+    orderSuccessSubtitle: {
+      type: String,
+      default: "আমাদের প্রতিনিধি শীঘ্রই কল করে আপনার অর্ডারটি কনফার্ম করবেন।",
+    },
     telesalesNumbers: { type: Schema.Types.Mixed, default: [] },
     email: { type: String, default: "corporate@nurshifa.com" },
     address: { type: String, default: "" },

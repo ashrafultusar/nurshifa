@@ -6,6 +6,8 @@ import {
   updateOrderStatusAction,
 } from "@/action/order.actions";
 import type { OrderRecord, OrderStatus } from "@/db/store";
+import { PhoneOutlineIcon } from "@/components/user/Icons";
+import { buildTelHref } from "@/lib/validation";
 
 interface OrdersManagerProps {
   orders: OrderRecord[];
@@ -227,9 +229,15 @@ export function OrdersManager({
                       <div className="font-semibold text-[#212b36]">
                         {order.customerName}
                       </div>
-                      <div className="text-[13.5px] text-[#637381]">
-                        {order.phone}
-                      </div>
+                      <a
+                        href={buildTelHref(order.phone)}
+                        onClick={(e) => e.stopPropagation()}
+                        title={`Call ${order.phone}`}
+                        className="mt-0.5 inline-flex items-center gap-1 text-[13.5px] font-medium text-[#159758] hover:text-[#007b55] hover:underline"
+                      >
+                        <PhoneOutlineIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{order.phone}</span>
+                      </a>
                       <div className="mt-0.5 max-w-[220px] truncate text-[12.5px] text-[#919eab]">
                         {order.address}
                       </div>
@@ -333,7 +341,7 @@ export function OrdersManager({
               <div className="flex justify-between gap-2">
                 <span className="text-[#637381]">Phone</span>
                 <a
-                  href={`tel:${selectedOrder.phone}`}
+                  href={buildTelHref(selectedOrder.phone)}
                   className="font-semibold text-[#159758] hover:underline"
                 >
                   {selectedOrder.phone}

@@ -2,18 +2,13 @@
 
 import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/auth";
-import type { SingleProduct } from "@/data/product";
+import type { ProductRichDescription, SingleProduct } from "@/data/product";
 import { updateSingleProduct } from "@/db/store";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { sanitizeText } from "@/lib/validation";
 
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 50 * 1024 * 1024;
 
 async function requireAdminEmail(): Promise<string | null> {
   const session = await auth();
@@ -41,24 +36,24 @@ export async function uploadProductImagesAction(
       return { ok: false, error: "At least one image file is required." };
     }
 
-    if (rawFiles.length > 8) {
+    if (rawFiles.length > 20) {
       return {
         ok: false,
-        error: "You can upload up to 8 images at once.",
+        error: "You can upload up to 20 images at once.",
       };
     }
 
     for (const file of rawFiles) {
-      if (!ALLOWED_TYPES.has(file.type)) {
+      if (file.type && !file.type.startsWith("image/")) {
         return {
           ok: false,
-          error: "Only JPG, PNG, WEBP, or AVIF images are supported.",
+          error: `Unsupported file "${file.name}". Please upload an image file.`,
         };
       }
       if (file.size > MAX_BYTES) {
         return {
           ok: false,
-          error: `Image "${file.name}" exceeds the 5MB size limit.`,
+          error: `Image "${file.name}" exceeds the 50MB size limit.`,
         };
       }
     }
@@ -80,12 +75,18 @@ export async function uploadProductImagesAction(
   }
 }
 
+function sanitizeStringList(list: unknown, maxItemLen = 300): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((item) => sanitizeText(item, maxItemLen)).filter(Boolean);
+}
+
 export async function updateProductAction(input: {
   name: string;
   subtitle: string;
   description?: string;
   highlights?: string[];
   howToUse?: string;
+  richDescription?: ProductRichDescription;
   image?: string;
   images?: string[];
   seoTitle?: string;
@@ -105,13 +106,86 @@ export async function updateProductAction(input: {
     return { ok: false, error: "Unauthorized: Admin access required." };
   }
 
-  const name = sanitizeText(input.name, 160);
-  const subtitle = sanitizeText(input.subtitle, 280);
-  const description = sanitizeText(input.description, 1500);
-  const howToUse = sanitizeText(input.howToUse, 500);
-  const fallbackImage = sanitizeText(input.image, 500);
-  const seoTitle = sanitizeText(input.seoTitle, 160);
-  const seoDescription = sanitizeText(input.seoDescription, 320);
+  const name = sanitizeText(input.name, 200);
+  const subtitle = sanitizeText(input.subtitle, 400);
+  const description = sanitizeText(input.description, 5000);
+  const howToUse = sanitizeText(input.howToUse, 3000);
+  const fallbackImage = sanitizeText(input.image, 800);
+  const seoTitle = sanitizeText(input.seoTitle, 200);
+  const seoDescription = sanitizeText(input.seoDescription, 400);
+
+  const rawRich = input.richDescription;
+  const sanitizedDescImages = rawRich && Array.isArray(rawRich.descriptionImages)
+    ? Array.from(
+        new Set(
+          rawRich.descriptionImages
+            .map((u) => sanitizeText(u, 800))
+            .filter(Boolean)
+        )
+      )
+    : [];
+  const legacySingleDescImage = sanitizeText(rawRich?.descriptionImage, 800);
+  if (legacySingleDescImage && !sanitizedDescImages.includes(legacySingleDescImage)) {
+    sanitizedDescImages.unshift(legacySingleDescImage);
+  }
+
+  const richDescription: ProductRichDescription | undefined = rawRich
+    ? {
+        descriptionImageTitle: sanitizeText(rawRich.descriptionImageTitle, 160),
+        descriptionImage: sanitizedDescImages[0] ?? "",
+        descriptionImages: sanitizedDescImages,
+        useCustomHtml: Boolean(rawRich.useCustomHtml),
+        customHtml: rawRich.customHtml
+          ? sanitizeRichHtml(rawRich.customHtml, 50000)
+          : "",
+        ingredientsTitle: sanitizeText(rawRich.ingredientsTitle, 160),
+        ingredients: Array.isArray(rawRich.ingredients)
+          ? rawRich.ingredients
+              .map((row) => ({
+                name: sanitizeText(row?.name, 160),
+                benefit: sanitizeText(row?.benefit, 320),
+              }))
+              .filter((row) => row.name || row.benefit)
+          : [],
+        highlightsTitle: sanitizeText(rawRich.highlightsTitle, 160),
+        comparisonTitle: sanitizeText(rawRich.comparisonTitle, 160),
+        comparisonLeftHeader: sanitizeText(rawRich.comparisonLeftHeader, 120),
+        comparisonRightHeader: sanitizeText(rawRich.comparisonRightHeader, 120),
+        comparisonRows: Array.isArray(rawRich.comparisonRows)
+          ? rawRich.comparisonRows
+              .map((row) => ({
+                left: sanitizeText(row?.left, 260),
+                right: sanitizeText(row?.right, 260),
+              }))
+              .filter((row) => row.left || row.right)
+          : [],
+        howToUseTitle: sanitizeText(rawRich.howToUseTitle, 160),
+        cautionNote: sanitizeText(rawRich.cautionNote, 800),
+        benefitsTitle: sanitizeText(rawRich.benefitsTitle, 160),
+        benefits: sanitizeStringList(rawRich.benefits, 280),
+        trustTitle: sanitizeText(rawRich.trustTitle, 160),
+        trustPoints: sanitizeStringList(rawRich.trustPoints, 280),
+        deliverySupportTitle: sanitizeText(rawRich.deliverySupportTitle, 160),
+        deliverySupportPoints: sanitizeStringList(
+          rawRich.deliverySupportPoints,
+          280
+        ),
+        sloganTitle: sanitizeText(rawRich.sloganTitle, 120),
+        slogan: sanitizeText(rawRich.slogan, 280),
+        shippingTabTitle: sanitizeText(rawRich.shippingTabTitle, 160),
+        shippingPaymentOptions: sanitizeStringList(
+          rawRich.shippingPaymentOptions,
+          280
+        ),
+        shippingTabNote: sanitizeText(rawRich.shippingTabNote, 400),
+        returnPolicyPoints: sanitizeStringList(rawRich.returnPolicyPoints, 280),
+        returnExcludedPoints: sanitizeStringList(
+          rawRich.returnExcludedPoints,
+          280
+        ),
+        returnSteps: sanitizeStringList(rawRich.returnSteps, 280),
+      }
+    : undefined;
 
   const sanitizedImages = Array.isArray(input.images)
     ? Array.from(
@@ -153,11 +227,12 @@ export async function updateProductAction(input: {
         .filter((item) => item.length > 0)
     : undefined;
 
-  const normalizedVariants = input.variants.map((v) => {
+  const normalizedVariants = input.variants.map((v, idx) => {
     const label = sanitizeText(v.label, 40);
     const id =
       sanitizeText(v.id, 40) ||
-      label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      label.toLowerCase().replace(/[^a-z0-9]+/g, "-") ||
+      `variant-${idx + 1}`;
     return {
       id,
       label,
@@ -188,9 +263,10 @@ export async function updateProductAction(input: {
   const product = await updateSingleProduct({
     name,
     subtitle,
-    description: description || undefined,
+    description: description ?? "",
     highlights,
-    howToUse: howToUse || undefined,
+    howToUse: howToUse ?? "",
+    richDescription,
     image: sanitizedImages[0],
     images: sanitizedImages,
     seoTitle: seoTitle || undefined,
@@ -206,6 +282,6 @@ export async function updateProductAction(input: {
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
   revalidatePath("/manifest.webmanifest");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, product };
 }

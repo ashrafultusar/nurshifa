@@ -2,11 +2,14 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { updateProductAction } from "@/action/product.actions";
+import { SINGLE_PRODUCT, SingleProduct } from "@/data/product";
+import { uploadImagesDirectToCloudinary } from "@/lib/client-upload";
 import {
-  updateProductAction,
-  uploadProductImagesAction,
-} from "@/action/product.actions";
-import type { SingleProduct } from "@/data/product";
+  buildRichDescriptionPayload,
+  RichDescriptionDraft,
+  RichDescriptionEditor,
+} from "./RichDescriptionEditor";
 
 interface ProductEditorProps {
   product: SingleProduct;
@@ -24,13 +27,86 @@ export function ProductEditor({
       ? product.images
       : [product.image];
 
+  const defaults = SINGLE_PRODUCT.richDescription ?? {};
+  const rich = product.richDescription ?? defaults;
+
+  const initialDescImages = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(rich.descriptionImages)
+          ? rich.descriptionImages
+          : []),
+        rich.descriptionImage ?? "",
+      ]
+        .map((u) => u.trim())
+        .filter(Boolean)
+    )
+  );
+
   const [name, setName] = useState(product.name);
   const [subtitle, setSubtitle] = useState(product.subtitle);
-  const [description, setDescription] = useState(product.description ?? "");
-  const [howToUse, setHowToUse] = useState(product.howToUse ?? "");
-  const [highlightsText, setHighlightsText] = useState(
-    (product.highlights ?? []).join("\n")
-  );
+  const [richDraft, setRichDraft] = useState<RichDescriptionDraft>({
+    description: product.description ?? "",
+    howToUse: product.howToUse ?? "",
+    highlightsText: (product.highlights ?? []).join("\n"),
+    descriptionImageTitle:
+      rich.descriptionImageTitle ?? defaults.descriptionImageTitle ?? "",
+    descriptionImages: initialDescImages,
+    useCustomHtml: Boolean(rich.useCustomHtml),
+    customHtml: rich.customHtml ?? "",
+    ingredientsTitle:
+      rich.ingredientsTitle ?? defaults.ingredientsTitle ?? "",
+    ingredients: rich.ingredients ?? defaults.ingredients ?? [],
+    highlightsTitle: rich.highlightsTitle ?? defaults.highlightsTitle ?? "",
+    comparisonTitle: rich.comparisonTitle ?? defaults.comparisonTitle ?? "",
+    comparisonLeftHeader:
+      rich.comparisonLeftHeader ?? defaults.comparisonLeftHeader ?? "",
+    comparisonRightHeader:
+      rich.comparisonRightHeader ?? defaults.comparisonRightHeader ?? "",
+    comparisonRows: rich.comparisonRows ?? defaults.comparisonRows ?? [],
+    howToUseTitle: rich.howToUseTitle ?? defaults.howToUseTitle ?? "",
+    cautionNote: rich.cautionNote ?? defaults.cautionNote ?? "",
+    benefitsTitle: rich.benefitsTitle ?? defaults.benefitsTitle ?? "",
+    benefitsText: (rich.benefits ?? defaults.benefits ?? []).join("\n"),
+    trustTitle: rich.trustTitle ?? defaults.trustTitle ?? "",
+    trustPointsText: (
+      rich.trustPoints ??
+      defaults.trustPoints ??
+      []
+    ).join("\n"),
+    deliverySupportTitle:
+      rich.deliverySupportTitle ?? defaults.deliverySupportTitle ?? "",
+    deliverySupportText: (
+      rich.deliverySupportPoints ??
+      defaults.deliverySupportPoints ??
+      []
+    ).join("\n"),
+    sloganTitle: rich.sloganTitle ?? defaults.sloganTitle ?? "",
+    slogan: rich.slogan ?? defaults.slogan ?? "",
+    shippingTabTitle:
+      rich.shippingTabTitle ??
+      defaults.shippingTabTitle ??
+      "ডেলিভারি সময়সূচি (বাংলাদেশ)",
+    shippingPaymentText: (
+      rich.shippingPaymentOptions ??
+      defaults.shippingPaymentOptions ??
+      []
+    ).join("\n"),
+    shippingTabNote: rich.shippingTabNote ?? defaults.shippingTabNote ?? "",
+    returnPolicyText: (
+      rich.returnPolicyPoints ??
+      defaults.returnPolicyPoints ??
+      []
+    ).join("\n"),
+    returnExcludedText: (
+      rich.returnExcludedPoints ??
+      defaults.returnExcludedPoints ??
+      []
+    ).join("\n"),
+    returnStepsText: (rich.returnSteps ?? defaults.returnSteps ?? []).join(
+      "\n"
+    ),
+  });
   const [images, setImages] = useState<string[]>(initialImages);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [seoTitle, setSeoTitle] = useState(product.seoTitle ?? "");
@@ -62,26 +138,25 @@ export function ProductEditor({
     setUploadingImage(true);
 
     try {
-      const formData = new FormData();
-      for (const file of Array.from(fileList)) {
-        formData.append("files", file);
-      }
-      const data = await uploadProductImagesAction(formData);
-      const uploaded = data.urls ?? (data.url ? [data.url] : []);
-      if (!data.ok || uploaded.length === 0) {
+      const files = Array.from(fileList);
+      const data = await uploadImagesDirectToCloudinary(
+        files,
+        "nurshifa/products"
+      );
+      if (!data.ok || data.urls.length === 0) {
         onNotify(data.error ?? "Image upload failed", "error");
         return;
       }
 
       if (mode === "replaceSingle") {
-        setImages([uploaded[0]]);
+        setImages([data.urls[0]]);
         onNotify(
           "Single product image uploaded! Click Save Changes to publish."
         );
       } else {
-        setImages((prev) => Array.from(new Set([...prev, ...uploaded])));
+        setImages((prev) => Array.from(new Set([...prev, ...data.urls])));
         onNotify(
-          `Uploaded ${uploaded.length} image${uploaded.length > 1 ? "s" : ""} to Cloudinary! Click Save Changes to publish.`
+          `Uploaded ${data.urls.length} image${data.urls.length > 1 ? "s" : ""} to Cloudinary! Click Save Changes to publish.`
         );
       }
     } catch {
@@ -158,16 +233,20 @@ export function ProductEditor({
     if (saving) return;
     setSaving(true);
 
+    const splitLines = (text: string) =>
+      text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
     try {
       const data = await updateProductAction({
         name: name.trim(),
         subtitle: subtitle.trim(),
-        description: description.trim(),
-        howToUse: howToUse.trim(),
-        highlights: highlightsText
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean),
+        description: richDraft.description.trim(),
+        howToUse: richDraft.howToUse.trim(),
+        highlights: splitLines(richDraft.highlightsText),
+        richDescription: buildRichDescriptionPayload(richDraft),
         image: images[0],
         images,
         seoTitle: seoTitle.trim(),
@@ -210,6 +289,7 @@ export function ProductEditor({
               src={images[0] || product.image}
               alt={product.name}
               fill
+              loading="eager"
               sizes="64px"
               className="object-contain p-0.5"
             />
@@ -256,7 +336,7 @@ export function ProductEditor({
               <input
                 type="file"
                 multiple
-                accept="image/jpeg,image/png,image/webp,image/avif"
+                accept="image/*"
                 disabled={uploadingImage}
                 onChange={(e) => handleImageUpload(e, "append")}
                 className="hidden"
@@ -267,7 +347,7 @@ export function ProductEditor({
               <span>Replace with Single</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
+                accept="image/*"
                 disabled={uploadingImage}
                 onChange={(e) => handleImageUpload(e, "replaceSingle")}
                 className="hidden"
@@ -318,7 +398,12 @@ export function ProductEditor({
                   src={imgUrl}
                   alt={`Product image ${idx + 1}`}
                   fill
+                  loading={idx === 0 ? "eager" : "lazy"}
                   sizes="160px"
+                  unoptimized={
+                    !imgUrl.startsWith("/") &&
+                    !imgUrl.startsWith("https://res.cloudinary.com")
+                  }
                   className="object-contain p-1"
                 />
                 {idx === 0 && (
@@ -405,42 +490,28 @@ export function ProductEditor({
 
         <div>
           <label className="block text-[14.5px] font-semibold text-[#212b36]">
-            Product Description (Shown below product image)
+            Product Intro Description (Shown at top of বিস্তারিত tab)
           </label>
           <textarea
             rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            value={richDraft.description}
+            onChange={(e) =>
+              setRichDraft((prev) => ({ ...prev, description: e.target.value }))
+            }
             className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[15px] text-[#212b36] focus:border-[#159758] focus:outline-none"
           />
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <label className="block text-[14.5px] font-semibold text-[#212b36]">
-              Product Highlights (One bullet per line)
-            </label>
-            <textarea
-              rows={4}
-              value={highlightsText}
-              onChange={(e) => setHighlightsText(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[14.5px] font-semibold text-[#212b36]">
-              How to Use (সেবনবিধি)
-            </label>
-            <textarea
-              rows={4}
-              value={howToUse}
-              onChange={(e) => setHowToUse(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#dfe3e8] p-3 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
-            />
-          </div>
-        </div>
       </div>
+
+      {/* Modular Rich Description & Multi-Image Upload System */}
+      <RichDescriptionEditor
+        productName={name}
+        draft={richDraft}
+        onChange={(patch) =>
+          setRichDraft((prev) => ({ ...prev, ...patch }))
+        }
+        onNotify={onNotify}
+      />
 
       {/* Dynamic Variants */}
       <div>
