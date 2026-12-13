@@ -54,7 +54,7 @@ export async function createDeliveryAreaAction(input: {
 
   updateTag("storefront");
   revalidatePath("/");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, area };
 }
 
@@ -104,7 +104,7 @@ export async function updateDeliveryAreaAction(
 
     updateTag("storefront");
     revalidatePath("/");
-    revalidatePath("/my-nursshifa-dashboard");
+    revalidatePath("/my-nursshifa-dashboard", "layout");
     return { ok: true, area };
   } catch (err) {
     if (err instanceof Error && err.message === "LAST_ACTIVE_DELIVERY") {
@@ -133,7 +133,7 @@ export async function deleteDeliveryAreaAction(
 
     updateTag("storefront");
     revalidatePath("/");
-    revalidatePath("/my-nursshifa-dashboard");
+    revalidatePath("/my-nursshifa-dashboard", "layout");
     return { ok: true };
   } catch (err) {
     if (

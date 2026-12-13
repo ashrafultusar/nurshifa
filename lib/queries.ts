@@ -3,7 +3,12 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { DELIVERY_AREAS, DeliveryArea, SingleProduct } from "@/data/product";
 import {
+  AdminNavCounts,
   AdminSettingsConfig,
+  getAdminBlockedAttempts,
+  getAdminNavCounts,
+  getAdminOrdersList,
+  getAdminSecurityData,
   getAdminSettings,
   getDeliveryAreas,
   getPublicSiteProfile,
@@ -92,6 +97,82 @@ export async function getLiveStorefrontData(): Promise<StorefrontPayload> {
       deliveryAreas.length > 0 ? deliveryAreas : DELIVERY_AREAS,
     trackingConfig,
     siteConfig,
+  };
+}
+
+export async function getAdminShellSession(): Promise<{
+  currentAdmin: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+  };
+  counts: AdminNavCounts;
+} | null> {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") {
+    return null;
+  }
+  const counts = await getAdminNavCounts();
+  return {
+    currentAdmin: {
+      id: session.user.id,
+      name: session.user.name ?? "Admin",
+      email: session.user.email ?? "",
+      role: session.user.role,
+    },
+    counts,
+  };
+}
+
+export async function getAdminOrdersData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  return getAdminOrdersList();
+}
+
+export async function getAdminProductData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  return getSingleProduct();
+}
+
+export async function getAdminDeliveryData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  return getDeliveryAreas(false);
+}
+
+export async function getAdminSettingsData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  return getAdminSettings();
+}
+
+export async function getAdminFakeGuardData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  const [settings, blockedAttempts] = await Promise.all([
+    getAdminSettings(),
+    getAdminBlockedAttempts(),
+  ]);
+  return { settings, blockedAttempts };
+}
+
+export async function getAdminSecurityPageData() {
+  await connection();
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") return null;
+  const security = await getAdminSecurityData();
+  return {
+    ...security,
+    currentAdminId: session.user.id,
   };
 }
 

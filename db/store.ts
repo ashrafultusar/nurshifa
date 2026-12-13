@@ -4,6 +4,7 @@ import {
   ADMIN_SAMPLE_ORDERS,
   DELIVERY_AREAS,
   DeliveryArea,
+  ProductRichDescription,
   ProductVariant,
   SINGLE_PRODUCT,
   SITE_CONFIG,
@@ -116,6 +117,18 @@ export interface SiteProfileConfig {
   tagline: string;
   hotlineDisplay: string;
   hotlineHref: string;
+  callNowNumber?: string;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  floatingSupportMode?: "call" | "whatsapp";
+  headerOrderLabel?: string;
+  checkoutButtonLabel?: string;
+  callButtonLabel?: string;
+  whatsappButtonLabel?: string;
+  contactPromptText?: string;
+  privacyNoticeText?: string;
+  orderSuccessTitle?: string;
+  orderSuccessSubtitle?: string;
   telesalesNumbers: Array<{ display: string; href: string }>;
   email: string;
   address: string;
@@ -197,6 +210,7 @@ async function ensureSeeded(): Promise<void> {
           description: SINGLE_PRODUCT.description,
           highlights: SINGLE_PRODUCT.highlights,
           howToUse: SINGLE_PRODUCT.howToUse,
+          richDescription: SINGLE_PRODUCT.richDescription ?? null,
           image: SINGLE_PRODUCT.image,
           images: SINGLE_PRODUCT.images,
           variants: SINGLE_PRODUCT.variants,
@@ -234,6 +248,7 @@ async function ensureSeeded(): Promise<void> {
           tagline: SITE_CONFIG.tagline,
           hotlineDisplay: SITE_CONFIG.hotlineDisplay,
           hotlineHref: SITE_CONFIG.hotlineHref,
+          whatsappNumber: "",
           telesalesNumbers: SITE_CONFIG.telesalesNumbers,
           email: SITE_CONFIG.email,
           address: SITE_CONFIG.address,
@@ -334,6 +349,10 @@ function mapProduct(doc: IProductDoc): SingleProduct {
     description: doc.description,
     highlights: doc.highlights ?? [],
     howToUse: doc.howToUse ?? "",
+    richDescription:
+      doc.richDescription && typeof doc.richDescription === "object"
+        ? doc.richDescription
+        : SINGLE_PRODUCT.richDescription,
     image: images[0] || doc.image,
     images,
     variants: doc.variants.map((v) => ({
@@ -422,6 +441,25 @@ function mapSettings(doc: ISiteSettingsDoc | null): AdminSettingsConfig {
     tagline: doc?.tagline || SITE_CONFIG.tagline,
     hotlineDisplay: doc?.hotlineDisplay || SITE_CONFIG.hotlineDisplay,
     hotlineHref: doc?.hotlineHref || SITE_CONFIG.hotlineHref,
+    callNowNumber: doc?.callNowNumber ?? "",
+    whatsappNumber: doc?.whatsappNumber ?? "",
+    whatsappMessage: doc?.whatsappMessage ?? "",
+    floatingSupportMode:
+      doc?.floatingSupportMode === "call" ? "call" : "whatsapp",
+    headerOrderLabel: doc?.headerOrderLabel || "Order Now",
+    checkoutButtonLabel: doc?.checkoutButtonLabel || "অর্ডার কনফার্ম করুন",
+    callButtonLabel: doc?.callButtonLabel || "Call Now",
+    whatsappButtonLabel: doc?.whatsappButtonLabel || "WhatsApp",
+    contactPromptText:
+      doc?.contactPromptText || "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন",
+    privacyNoticeText:
+      doc?.privacyNoticeText ||
+      "Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our privacy policy.",
+    orderSuccessTitle:
+      doc?.orderSuccessTitle || "ধন্যবাদ! আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে",
+    orderSuccessSubtitle:
+      doc?.orderSuccessSubtitle ||
+      "আমাদের প্রতিনিধি শীঘ্রই কল করে আপনার অর্ডারটি কনফার্ম করবেন।",
     telesalesNumbers:
       Array.isArray(doc?.telesalesNumbers) && doc.telesalesNumbers.length > 0
         ? doc.telesalesNumbers
@@ -568,6 +606,19 @@ export async function getPublicSiteProfile(): Promise<SiteProfileConfig> {
     tagline: s.tagline,
     hotlineDisplay: s.hotlineDisplay,
     hotlineHref: s.hotlineHref,
+    callNowNumber: s.callNowNumber ?? "",
+    whatsappNumber: s.whatsappNumber ?? "",
+    whatsappMessage: s.whatsappMessage ?? "",
+    floatingSupportMode: s.floatingSupportMode ?? "whatsapp",
+    headerOrderLabel: s.headerOrderLabel ?? "Order Now",
+    checkoutButtonLabel: s.checkoutButtonLabel ?? "অর্ডার কনফার্ম করুন",
+    callButtonLabel: s.callButtonLabel ?? "Call Now",
+    whatsappButtonLabel: s.whatsappButtonLabel ?? "WhatsApp",
+    contactPromptText:
+      s.contactPromptText ?? "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন",
+    privacyNoticeText: s.privacyNoticeText ?? "",
+    orderSuccessTitle: s.orderSuccessTitle ?? "",
+    orderSuccessSubtitle: s.orderSuccessSubtitle ?? "",
     telesalesNumbers: s.telesalesNumbers,
     email: s.email,
     address: s.address,
@@ -774,6 +825,65 @@ export async function countRecentOrdersForGuard(params: {
   };
 }
 
+export interface AdminNavCounts {
+  pendingOrders: number;
+  deliveryAreas: number;
+  blockedAttempts: number;
+  users: number;
+}
+
+export async function getAdminNavCounts(): Promise<AdminNavCounts> {
+  await ensureSeeded();
+  const [pendingOrders, deliveryAreas, blockedAttempts, users] =
+    await Promise.all([
+      OrderModel.countDocuments({ status: "Pending" }),
+      DeliveryAreaModel.countDocuments(),
+      BlockedOrderAttemptModel.countDocuments(),
+      UserModel.countDocuments(),
+    ]);
+  return {
+    pendingOrders,
+    deliveryAreas,
+    blockedAttempts,
+    users,
+  };
+}
+
+export async function getAdminOrdersList(): Promise<OrderRecord[]> {
+  await ensureSeeded();
+  const docs = await OrderModel.find().sort({ createdAt: -1 }).lean<IOrderDoc[]>();
+  return docs.map(mapOrder);
+}
+
+export async function getAdminSecurityData(): Promise<{
+  users: SafeUser[];
+  auditLogs: SecurityAuditLog[];
+}> {
+  await ensureSeeded();
+  const [userDocs, logDocs] = await Promise.all([
+    UserModel.find().sort({ createdAt: -1 }).lean<IUserDoc[]>(),
+    AuditLogModel.find()
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean<IAuditLogDoc[]>(),
+  ]);
+  return {
+    users: userDocs.map((u) => toSafeUser(mapUser(u))),
+    auditLogs: logDocs.map(mapAuditLog),
+  };
+}
+
+export async function getAdminBlockedAttempts(): Promise<
+  BlockedOrderAttemptRecord[]
+> {
+  await ensureSeeded();
+  const docs = await BlockedOrderAttemptModel.find()
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .lean<IBlockedOrderAttemptDoc[]>();
+  return docs.map(mapBlockedAttempt);
+}
+
 export async function getStoreSnapshot(): Promise<{
   product: SingleProduct;
   deliveryAreas: DeliveryArea[];
@@ -829,6 +939,7 @@ export async function updateSingleProduct(input: {
   description?: string;
   highlights?: string[];
   howToUse?: string;
+  richDescription?: ProductRichDescription;
   image?: string;
   images?: string[];
   seoTitle?: string;
@@ -848,6 +959,10 @@ export async function updateSingleProduct(input: {
   if (typeof input.description === "string") doc.description = input.description;
   if (Array.isArray(input.highlights)) doc.highlights = input.highlights;
   if (typeof input.howToUse === "string") doc.howToUse = input.howToUse;
+  if (input.richDescription && typeof input.richDescription === "object") {
+    doc.richDescription = input.richDescription;
+    doc.markModified("richDescription");
+  }
   if (Array.isArray(input.images) && input.images.length > 0) {
     doc.images = input.images;
     doc.image = input.images[0];

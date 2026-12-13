@@ -2,10 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import {
-  updateSiteProfileAction,
-  uploadSiteLogoAction,
-} from "@/action/settings.actions";
+import { updateSiteProfileAction } from "@/action/settings.actions";
+import { uploadImagesDirectToCloudinary } from "@/lib/client-upload";
 import type { AdminSettingsConfig } from "@/db/store";
 import { BrandLogo } from "@/components/user/Icons";
 
@@ -27,6 +25,51 @@ export function SiteProfileManager({
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [tagline, setTagline] = useState(settings.tagline);
   const [hotlineDisplay, setHotlineDisplay] = useState(settings.hotlineDisplay);
+  const [callNowNumber, setCallNowNumber] = useState(
+    settings.callNowNumber ?? ""
+  );
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    settings.whatsappNumber ?? ""
+  );
+  const [whatsappMessage, setWhatsappMessage] = useState(
+    settings.whatsappMessage ?? ""
+  );
+  const [floatingSupportMode, setFloatingSupportMode] = useState<
+    "call" | "whatsapp"
+  >(settings.floatingSupportMode === "call" ? "call" : "whatsapp");
+  const [headerOrderLabel, setHeaderOrderLabel] = useState(
+    settings.headerOrderLabel ?? "Order Now"
+  );
+  const [checkoutButtonLabel, setCheckoutButtonLabel] = useState(
+    settings.checkoutButtonLabel ?? "অর্ডার কনফার্ম করুন"
+  );
+  const [callButtonLabel, setCallButtonLabel] = useState(
+    settings.callButtonLabel ?? "Call Now"
+  );
+  const [whatsappButtonLabel, setWhatsappButtonLabel] = useState(
+    settings.whatsappButtonLabel ?? "WhatsApp"
+  );
+  const [contactPromptText, setContactPromptText] = useState(
+    settings.contactPromptText ?? "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন"
+  );
+  const [privacyNoticeText, setPrivacyNoticeText] = useState(
+    settings.privacyNoticeText ??
+      "Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our privacy policy."
+  );
+  const [orderSuccessTitle, setOrderSuccessTitle] = useState(
+    settings.orderSuccessTitle ??
+      "ধন্যবাদ! আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে"
+  );
+  const [orderSuccessSubtitle, setOrderSuccessSubtitle] = useState(
+    settings.orderSuccessSubtitle ??
+      "আমাদের প্রতিনিধি শীঘ্রই কল করে আপনার অর্ডারটি কনফার্ম করবেন।"
+  );
+  const [quickLinks, setQuickLinks] = useState<
+    Array<{ label: string; href: string }>
+  >(settings.quickLinks ?? []);
+  const [supportLinks, setSupportLinks] = useState<
+    Array<{ label: string; href: string }>
+  >(settings.supportLinks ?? []);
   const [email, setEmail] = useState(settings.email);
   const [address, setAddress] = useState(settings.address);
   const [addressHref, setAddressHref] = useState(settings.addressHref ?? "");
@@ -68,14 +111,12 @@ export function SiteProfileManager({
 
     setUploadingLogo(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await uploadSiteLogoAction(formData);
-      if (!res.ok || !res.url) {
+      const res = await uploadImagesDirectToCloudinary([file], "nurshifa/logo");
+      if (!res.ok || res.urls.length === 0) {
         onNotify(res.error ?? "Logo upload failed", "error");
         return;
       }
-      setLogoUrl(res.url);
+      setLogoUrl(res.urls[0]);
       onNotify("Logo uploaded to Cloudinary — click Save to publish!");
     } catch {
       onNotify("Network error while uploading logo", "error");
@@ -101,11 +142,29 @@ export function SiteProfileManager({
         logoUrl: logoUrl.trim(),
         tagline: tagline.trim(),
         hotlineDisplay: hotlineDisplay.trim(),
+        callNowNumber: callNowNumber.trim(),
+        whatsappNumber: whatsappNumber.trim(),
+        whatsappMessage: whatsappMessage.trim(),
+        floatingSupportMode,
+        headerOrderLabel: headerOrderLabel.trim(),
+        checkoutButtonLabel: checkoutButtonLabel.trim(),
+        callButtonLabel: callButtonLabel.trim(),
+        whatsappButtonLabel: whatsappButtonLabel.trim(),
+        contactPromptText: contactPromptText.trim(),
+        privacyNoticeText: privacyNoticeText.trim(),
+        orderSuccessTitle: orderSuccessTitle.trim(),
+        orderSuccessSubtitle: orderSuccessSubtitle.trim(),
         telesalesNumbers: parsedTelesales,
         email: email.trim(),
         address: address.trim(),
         addressHref: addressHref.trim(),
         copyright: copyright.trim(),
+        quickLinks: quickLinks
+          .map((l) => ({ label: l.label.trim(), href: l.href.trim() || "#" }))
+          .filter((l) => l.label.length > 0),
+        supportLinks: supportLinks
+          .map((l) => ({ label: l.label.trim(), href: l.href.trim() || "#" }))
+          .filter((l) => l.label.length > 0),
         socials: socials
           .map((s) => ({ name: s.name, href: s.href.trim() }))
           .filter((s) => s.href.length > 0),
@@ -166,7 +225,7 @@ export function SiteProfileManager({
               <span>{uploadingLogo ? "Uploading..." : "Upload New Logo"}</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif,image/svg+xml"
+                accept="image/*"
                 disabled={uploadingLogo}
                 onChange={handleLogoUpload}
                 className="hidden"
@@ -246,6 +305,63 @@ export function SiteProfileManager({
 
         <div>
           <label className="block text-[14px] font-semibold text-[#212b36]">
+            Call Now Button Phone (Optional — uses Hotline if blank)
+          </label>
+          <input
+            type="text"
+            value={callNowNumber}
+            onChange={(e) => setCallNowNumber(e.target.value)}
+            placeholder="017xxxxxxxx or leave blank for Hotline"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[14px] font-semibold text-[#212b36]">
+            WhatsApp Number (Optional — uses Hotline if blank)
+          </label>
+          <input
+            type="text"
+            value={whatsappNumber}
+            onChange={(e) => setWhatsappNumber(e.target.value)}
+            placeholder="017xxxxxxxx or https://wa.me/88017..."
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[14px] font-semibold text-[#212b36]">
+            WhatsApp Pre-filled Message (Optional)
+          </label>
+          <input
+            type="text"
+            value={whatsappMessage}
+            onChange={(e) => setWhatsappMessage(e.target.value)}
+            placeholder="আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।"
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[14px] font-semibold text-[#212b36]">
+            Desktop Floating Bubble Action
+          </label>
+          <select
+            value={floatingSupportMode}
+            onChange={(e) =>
+              setFloatingSupportMode(
+                e.target.value === "call" ? "call" : "whatsapp"
+              )
+            }
+            className="mt-1 h-11 w-full rounded-lg border border-[#dfe3e8] bg-white px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+          >
+            <option value="whatsapp">Open WhatsApp Chat</option>
+            <option value="call">Call Hotline Number</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[14px] font-semibold text-[#212b36]">
             Support Email
           </label>
           <input
@@ -319,6 +435,223 @@ export function SiteProfileManager({
               />
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Storefront Buttons & Checkout Copy */}
+      <div className="space-y-3 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
+        <h3 className="text-[13px] font-bold text-[#212b36]">
+          Storefront Buttons, Checkout Labels &amp; Order Success Messages
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Header Hotline Label
+            </label>
+            <input
+              type="text"
+              value={headerOrderLabel}
+              onChange={(e) => setHeaderOrderLabel(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Confirm Order Button Label
+            </label>
+            <input
+              type="text"
+              value={checkoutButtonLabel}
+              onChange={(e) => setCheckoutButtonLabel(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Call Now Button Label
+            </label>
+            <input
+              type="text"
+              value={callButtonLabel}
+              onChange={(e) => setCallButtonLabel(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              WhatsApp Button Label
+            </label>
+            <input
+              type="text"
+              value={whatsappButtonLabel}
+              onChange={(e) => setWhatsappButtonLabel(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Mobile/Tablet Contact Prompt (Above Call/WhatsApp)
+            </label>
+            <input
+              type="text"
+              value={contactPromptText}
+              onChange={(e) => setContactPromptText(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Order Success Modal Title
+            </label>
+            <input
+              type="text"
+              value={orderSuccessTitle}
+              onChange={(e) => setOrderSuccessTitle(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Order Success Modal Subtitle
+            </label>
+            <input
+              type="text"
+              value={orderSuccessSubtitle}
+              onChange={(e) => setOrderSuccessSubtitle(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#637381]">
+              Privacy Disclaimer (Under Order Summary)
+            </label>
+            <input
+              type="text"
+              value={privacyNoticeText}
+              onChange={(e) => setPrivacyNoticeText(e.target.value)}
+              className="mt-1 h-9 w-full rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Quick Links & Support Links */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="space-y-2.5 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[13px] font-bold text-[#212b36]">
+              Footer Quick Links
+            </h3>
+            <button
+              type="button"
+              onClick={() =>
+                setQuickLinks((prev) => [
+                  ...prev,
+                  { label: "", href: "#order-form" },
+                ])
+              }
+              className="cursor-pointer rounded-md border border-[#159758] px-2.5 py-1 text-[11px] font-bold text-[#159758] hover:bg-[#00ab551f]"
+            >
+              + Add Link
+            </button>
+          </div>
+          <div className="space-y-2">
+            {quickLinks.map((link, idx) => (
+              <div key={idx} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={link.label}
+                  placeholder="Label"
+                  onChange={(e) => {
+                    const next = [...quickLinks];
+                    next[idx] = { ...next[idx], label: e.target.value };
+                    setQuickLinks(next);
+                  }}
+                  className="h-8.5 w-1/2 rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+                />
+                <input
+                  type="text"
+                  value={link.href}
+                  placeholder="#order-form or https://..."
+                  onChange={(e) => {
+                    const next = [...quickLinks];
+                    next[idx] = { ...next[idx], href: e.target.value };
+                    setQuickLinks(next);
+                  }}
+                  className="h-8.5 w-1/2 rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuickLinks((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  className="h-8.5 shrink-0 cursor-pointer rounded-lg bg-rose-50 px-2 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2.5 rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[13px] font-bold text-[#212b36]">
+              Footer Support Links
+            </h3>
+            <button
+              type="button"
+              onClick={() =>
+                setSupportLinks((prev) => [
+                  ...prev,
+                  { label: "", href: "#order-form" },
+                ])
+              }
+              className="cursor-pointer rounded-md border border-[#159758] px-2.5 py-1 text-[11px] font-bold text-[#159758] hover:bg-[#00ab551f]"
+            >
+              + Add Link
+            </button>
+          </div>
+          <div className="space-y-2">
+            {supportLinks.map((link, idx) => (
+              <div key={idx} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={link.label}
+                  placeholder="Label"
+                  onChange={(e) => {
+                    const next = [...supportLinks];
+                    next[idx] = { ...next[idx], label: e.target.value };
+                    setSupportLinks(next);
+                  }}
+                  className="h-8.5 w-1/2 rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+                />
+                <input
+                  type="text"
+                  value={link.href}
+                  placeholder="#privacy-notice or https://..."
+                  onChange={(e) => {
+                    const next = [...supportLinks];
+                    next[idx] = { ...next[idx], href: e.target.value };
+                    setSupportLinks(next);
+                  }}
+                  className="h-8.5 w-1/2 rounded-lg border border-[#dfe3e8] bg-white px-2.5 text-[12px] text-[#212b36]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSupportLinks((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  className="h-8.5 shrink-0 cursor-pointer rounded-lg bg-rose-50 px-2 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

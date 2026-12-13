@@ -70,7 +70,7 @@ export function RegisterForm({
       setConfirmPassword("");
 
       window.setTimeout(() => {
-        router.push("/my-nursshifa-dashboard?tab=security");
+        router.push("/my-nursshifa-dashboard/security");
         router.refresh();
       }, 900);
     } catch {
@@ -83,7 +83,7 @@ export function RegisterForm({
   return (
     <div className="w-full max-w-[460px] rounded-2xl border border-[#dfe3e8] bg-white p-6 shadow-lp-card sm:p-8">
       <div className="flex flex-col items-center text-center">
-        <Link href="/my-nursshifa-dashboard?tab=security" aria-label={brandName}>
+        <Link href="/my-nursshifa-dashboard/security" aria-label={brandName}>
           <BrandLogo size="md" brandName={brandName} logoUrl={logoUrl} />
         </Link>
         <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[11px] font-bold tracking-wide text-[#007b55] uppercase">
@@ -259,7 +259,7 @@ export function RegisterForm({
 
       <div className="mt-5 flex items-center justify-between border-t border-[#f4f6f8] pt-4 text-[13px]">
         <Link
-          href="/my-nursshifa-dashboard?tab=security"
+          href="/my-nursshifa-dashboard/security"
           className="font-semibold text-[#159758] hover:underline"
         >
           ← Back to Admin Dashboard

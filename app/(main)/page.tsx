@@ -103,6 +103,17 @@ export default async function HomePage() {
       areaServed: "BD",
       availableLanguage: ["bn", "en"],
     },
+    ...(siteConfig.whatsappNumber?.trim()
+      ? [
+          {
+            "@type": "ContactPoint",
+            telephone: siteConfig.whatsappNumber.trim(),
+            contactType: "customer support",
+            areaServed: "BD",
+            availableLanguage: ["bn", "en"],
+          },
+        ]
+      : []),
     ...(siteConfig.telesalesNumbers ?? []).map((num) => ({
       "@type": "ContactPoint",
       telephone: num.display,

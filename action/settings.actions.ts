@@ -13,14 +13,7 @@ import { normalizeBdPhone } from "@/lib/fake-order-guard";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import { BD_PHONE_REGEX, EMAIL_REGEX, sanitizeText } from "@/lib/validation";
 
-const LOGO_ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "image/svg+xml",
-]);
-const LOGO_MAX_BYTES = 4 * 1024 * 1024;
+const LOGO_MAX_BYTES = 50 * 1024 * 1024;
 
 const META_PIXEL_REGEX = /^\d{10,22}$/;
 const GTM_REGEX = /^GTM-[A-Z0-9_-]{4,16}$/i;
@@ -82,7 +75,7 @@ export async function updateTrackingSettingsAction(input: {
   updateTag("storefront");
   revalidateTag("seo", { expire: 0 });
   revalidatePath("/");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, settings };
 }
 
@@ -135,7 +128,7 @@ export async function updateFakeGuardSettingsAction(input: {
   );
 
   updateTag("settings");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, settings };
 }
 
@@ -161,7 +154,7 @@ export async function togglePhoneBlacklistAction(input: {
   );
 
   updateTag("settings");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, settings };
 }
 
@@ -198,15 +191,15 @@ export async function uploadSiteLogoAction(
       return { ok: false, error: "Logo image file is required." };
     }
 
-    if (!LOGO_ALLOWED_TYPES.has(file.type)) {
+    if (file.type && !file.type.startsWith("image/")) {
       return {
         ok: false,
-        error: "Only PNG, JPG, WEBP, AVIF, or SVG logos are supported.",
+        error: "Only image files are supported.",
       };
     }
 
     if (file.size > LOGO_MAX_BYTES) {
-      return { ok: false, error: "Logo image must be 4MB or smaller." };
+      return { ok: false, error: "Logo image must be 50MB or smaller." };
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -222,11 +215,25 @@ export async function updateSiteProfileAction(input: {
   logoUrl?: string;
   tagline: string;
   hotlineDisplay: string;
+  callNowNumber?: string;
+  whatsappNumber?: string;
+  whatsappMessage?: string;
+  floatingSupportMode?: "call" | "whatsapp";
+  headerOrderLabel?: string;
+  checkoutButtonLabel?: string;
+  callButtonLabel?: string;
+  whatsappButtonLabel?: string;
+  contactPromptText?: string;
+  privacyNoticeText?: string;
+  orderSuccessTitle?: string;
+  orderSuccessSubtitle?: string;
   telesalesNumbers?: Array<{ display: string }>;
   email: string;
   address: string;
   addressHref?: string;
   copyright: string;
+  quickLinks?: Array<{ label: string; href: string }>;
+  supportLinks?: Array<{ label: string; href: string }>;
   socials?: Array<{ name: string; href: string }>;
   trustSignals?: Array<{
     id: "natural" | "cod" | "delivery" | "trusted";
@@ -246,6 +253,55 @@ export async function updateSiteProfileAction(input: {
       : undefined;
   const tagline = sanitizeText(input.tagline, 240);
   const hotlineDisplay = sanitizeText(input.hotlineDisplay, 32);
+  const callNowNumber =
+    input.callNowNumber !== undefined
+      ? sanitizeText(input.callNowNumber, 32)
+      : undefined;
+  const whatsappNumber =
+    input.whatsappNumber !== undefined
+      ? sanitizeText(input.whatsappNumber, 120)
+      : undefined;
+  const whatsappMessage =
+    input.whatsappMessage !== undefined
+      ? sanitizeText(input.whatsappMessage, 300)
+      : undefined;
+  const floatingSupportMode =
+    input.floatingSupportMode === "call" ||
+    input.floatingSupportMode === "whatsapp"
+      ? input.floatingSupportMode
+      : undefined;
+  const headerOrderLabel =
+    input.headerOrderLabel !== undefined
+      ? sanitizeText(input.headerOrderLabel, 40)
+      : undefined;
+  const checkoutButtonLabel =
+    input.checkoutButtonLabel !== undefined
+      ? sanitizeText(input.checkoutButtonLabel, 60)
+      : undefined;
+  const callButtonLabel =
+    input.callButtonLabel !== undefined
+      ? sanitizeText(input.callButtonLabel, 40)
+      : undefined;
+  const whatsappButtonLabel =
+    input.whatsappButtonLabel !== undefined
+      ? sanitizeText(input.whatsappButtonLabel, 40)
+      : undefined;
+  const contactPromptText =
+    input.contactPromptText !== undefined
+      ? sanitizeText(input.contactPromptText, 120)
+      : undefined;
+  const privacyNoticeText =
+    input.privacyNoticeText !== undefined
+      ? sanitizeText(input.privacyNoticeText, 400)
+      : undefined;
+  const orderSuccessTitle =
+    input.orderSuccessTitle !== undefined
+      ? sanitizeText(input.orderSuccessTitle, 160)
+      : undefined;
+  const orderSuccessSubtitle =
+    input.orderSuccessSubtitle !== undefined
+      ? sanitizeText(input.orderSuccessSubtitle, 240)
+      : undefined;
   const email = sanitizeText(input.email, 120);
   const address = sanitizeText(input.address, 240);
   const copyright = sanitizeText(input.copyright, 240);
@@ -308,6 +364,22 @@ export async function updateSiteProfileAction(input: {
         )
     : undefined;
 
+  const sanitizeLinkList = (
+    list: Array<{ label: string; href: string }> | undefined
+  ) =>
+    Array.isArray(list)
+      ? list
+          .map((item) => {
+            const label = sanitizeText(item.label, 50);
+            const href = sanitizeSafeHref(item.href, "#");
+            return label ? { label, href } : null;
+          })
+          .filter((x): x is { label: string; href: string } => x !== null)
+      : undefined;
+
+  const quickLinks = sanitizeLinkList(input.quickLinks);
+  const supportLinks = sanitizeLinkList(input.supportLinks);
+
   const settings = await updateSiteProfile(
     {
       brandName,
@@ -315,11 +387,25 @@ export async function updateSiteProfileAction(input: {
       tagline,
       hotlineDisplay,
       hotlineHref: `tel:${cleanPhone}`,
+      ...(callNowNumber !== undefined ? { callNowNumber } : {}),
+      ...(whatsappNumber !== undefined ? { whatsappNumber } : {}),
+      ...(whatsappMessage !== undefined ? { whatsappMessage } : {}),
+      ...(floatingSupportMode !== undefined ? { floatingSupportMode } : {}),
+      ...(headerOrderLabel !== undefined ? { headerOrderLabel } : {}),
+      ...(checkoutButtonLabel !== undefined ? { checkoutButtonLabel } : {}),
+      ...(callButtonLabel !== undefined ? { callButtonLabel } : {}),
+      ...(whatsappButtonLabel !== undefined ? { whatsappButtonLabel } : {}),
+      ...(contactPromptText !== undefined ? { contactPromptText } : {}),
+      ...(privacyNoticeText !== undefined ? { privacyNoticeText } : {}),
+      ...(orderSuccessTitle !== undefined ? { orderSuccessTitle } : {}),
+      ...(orderSuccessSubtitle !== undefined ? { orderSuccessSubtitle } : {}),
       ...(telesalesNumbers !== undefined ? { telesalesNumbers } : {}),
       email,
       address,
       addressHref,
       copyright,
+      ...(quickLinks !== undefined ? { quickLinks } : {}),
+      ...(supportLinks !== undefined ? { supportLinks } : {}),
       ...(socials !== undefined ? { socials } : {}),
       ...(trustSignals !== undefined && trustSignals.length > 0
         ? { trustSignals }
@@ -335,6 +421,6 @@ export async function updateSiteProfileAction(input: {
   revalidatePath("/");
   revalidatePath("/manifest.webmanifest");
   revalidatePath("/sitemap.xml");
-  revalidatePath("/my-nursshifa-dashboard");
+  revalidatePath("/my-nursshifa-dashboard", "layout");
   return { ok: true, settings };
 }

@@ -18,8 +18,11 @@ import { DeliveryAreaSelector } from "./DeliveryAreaSelector";
 import {
   ChatBubbleIcon,
   CheckBadgeIcon,
+  PhoneOutlineIcon,
   ShoppingBagIcon,
+  WhatsAppIcon,
 } from "./Icons";
+import { buildTelHref, buildWhatsAppHref } from "@/lib/validation";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { OrderSuccessModal, SubmittedOrder } from "./OrderSuccessModal";
 import { ProductDescriptionCard } from "./ProductDescriptionCard";
@@ -111,6 +114,21 @@ export function SingleProductCheckout({
   const hotlineDisplay =
     siteConfig?.hotlineDisplay ?? SITE_CONFIG.hotlineDisplay;
   const hotlineHref = siteConfig?.hotlineHref ?? SITE_CONFIG.hotlineHref;
+  const callNowHref = siteConfig?.callNowNumber?.trim()
+    ? buildTelHref(siteConfig.callNowNumber.trim())
+    : hotlineHref;
+  const whatsappHref = buildWhatsAppHref(
+    siteConfig?.whatsappNumber?.trim() || hotlineDisplay || hotlineHref,
+    siteConfig?.whatsappMessage
+  );
+  const floatingSupportMode =
+    siteConfig?.floatingSupportMode === "call" ? "call" : "whatsapp";
+  const checkoutButtonLabel =
+    siteConfig?.checkoutButtonLabel || "অর্ডার কনফার্ম করুন";
+  const callButtonLabel = siteConfig?.callButtonLabel || "Call Now";
+  const whatsappButtonLabel = siteConfig?.whatsappButtonLabel || "WhatsApp";
+  const contactPromptText =
+    siteConfig?.contactPromptText || "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন";
 
   const resolveClientDeviceToken = (): string => {
     if (deviceTokenRef.current) return deviceTokenRef.current;
@@ -281,16 +299,16 @@ export function SingleProductCheckout({
     <main className="w-full flex-1 bg-[#f1f9f3]">
       {trackingConfig && <TrackingScripts config={trackingConfig} />}
       <div className="mx-auto max-w-[1440px] lg:pt-6 lg:pr-6 lg:pb-16 lg:pl-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(620px,3fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-5 lg:gap-y-5">
-          {/* Left Column Row 1: Square Product Image / Gallery */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(620px,3fr)] lg:items-start lg:gap-x-5">
+          {/* Left Column: Square Product Image / Gallery */}
           <ProductShowcase
             image={product.image}
             images={product.images}
             name={product.name}
           />
 
-          {/* Right Column (Spans Rows 1-2): Checkout Card */}
-          <section className="relative order-2 mx-4 mt-3 rounded-2xl border border-[#dfe3e8] bg-white px-4 pt-6 pb-8 shadow-sm sm:mx-6 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:border-0 lg:p-7 lg:shadow-lp-card">
+          {/* Right Column: Checkout Card */}
+          <section className="relative order-2 mx-4 mt-3 rounded-2xl border border-[#dfe3e8] bg-white px-4 pt-6 pb-8 shadow-sm sm:mx-6 sm:px-6 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:border-0 lg:p-7 lg:shadow-lp-card">
             <form
               id="order-form"
               noValidate
@@ -416,6 +434,7 @@ export function SingleProductCheckout({
                     variant={selectedVariant}
                     quantity={quantity}
                     deliveryCharge={selectedArea.charge}
+                    privacyNoticeText={siteConfig?.privacyNoticeText}
                   />
                 </div>
 
@@ -441,21 +460,50 @@ export function SingleProductCheckout({
                       ? "প্রসেস হচ্ছে..."
                       : !selectedVariant.inStock
                         ? "স্টক শেষ"
-                        : "অর্ডার কনফার্ম করুন"}
+                        : checkoutButtonLabel}
                   </span>
                 </button>
+
+                {/* Direct Contact Buttons (Below Confirm on lg, below Summary on md/sm) */}
+                <div className="mt-5 lg:mt-3">
+                  <p className="mb-2 text-center text-[12px] font-medium text-[#637381] lg:hidden">
+                    {contactPromptText}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <a
+                      href={callNowHref}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-[32px] bg-[#2563eb] px-3 text-[13.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#1d4ed8] lg:text-[14px]"
+                    >
+                      <PhoneOutlineIcon className="h-4 w-4 shrink-0 text-white" />
+                      <span>{callButtonLabel}</span>
+                    </a>
+
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-[32px] bg-[#16a34a] px-3 text-[13.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d] lg:text-[14px]"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-white" />
+                      <span>{whatsappButtonLabel}</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </form>
           </section>
-
-          {/* Left Column Row 2 (Desktop) / Below Checkout (Mobile): Product Description */}
-          <ProductDescriptionCard
-            productName={product.name}
-            description={product.description}
-            highlights={product.highlights}
-            howToUse={product.howToUse}
-          />
         </div>
+
+        {/* Full-Width Product Description Below */}
+        <ProductDescriptionCard
+          productName={product.name}
+          description={product.description}
+          highlights={product.highlights}
+          howToUse={product.howToUse}
+          richDescription={product.richDescription}
+          deliveryAreas={deliveryAreas}
+          siteConfig={siteConfig}
+        />
       </div>
 
       {/* Mobile Sticky Bottom Checkout Bar */}
@@ -498,26 +546,45 @@ export function SingleProductCheckout({
                 ? "প্রসেস হচ্ছে..."
                 : !selectedVariant.inStock
                   ? "স্টক শেষ"
-                  : "অর্ডার কনফার্ম করুন"}
+                  : checkoutButtonLabel}
             </span>
           </button>
         </div>
       </div>
 
-      {/* Floating Support Chat Bubble (Desktop) */}
+      {/* Floating Support Bubble (Desktop: WhatsApp or Call controlled from Admin) */}
       <a
-        href={hotlineHref}
-        aria-label="Customer support hotline"
-        title={`Call ${hotlineDisplay}`}
+        href={floatingSupportMode === "whatsapp" ? whatsappHref : hotlineHref}
+        target={floatingSupportMode === "whatsapp" ? "_blank" : undefined}
+        rel={
+          floatingSupportMode === "whatsapp" ? "noopener noreferrer" : undefined
+        }
+        aria-label={
+          floatingSupportMode === "whatsapp"
+            ? "Chat on WhatsApp"
+            : "Customer support hotline"
+        }
+        title={
+          floatingSupportMode === "whatsapp"
+            ? "Chat on WhatsApp"
+            : `Call ${hotlineDisplay}`
+        }
         className="fixed right-5 bottom-5 z-30 hidden h-13 w-13 items-center justify-center rounded-full bg-[#159758] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#007b55] lg:inline-flex"
       >
-        <ChatBubbleIcon className="h-6 w-6" />
+        {floatingSupportMode === "whatsapp" ? (
+          <WhatsAppIcon className="h-6 w-6" />
+        ) : (
+          <ChatBubbleIcon className="h-6 w-6" />
+        )}
       </a>
 
       {/* Order Confirmation Modal */}
       <OrderSuccessModal
         order={submittedOrder}
         hotlineHref={hotlineHref}
+        whatsappHref={whatsappHref}
+        successTitle={siteConfig?.orderSuccessTitle}
+        successSubtitle={siteConfig?.orderSuccessSubtitle}
         onClose={() => {
           setSubmittedOrder(null);
           setFormValues({
