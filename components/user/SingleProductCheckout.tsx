@@ -299,24 +299,24 @@ export function SingleProductCheckout({
             >
               {/* Form Left: Product Info, Variant, Qty & Customer Info */}
               <div className="md:flex-1">
-                <h1 className="ff-georgia text-[18px] leading-[28px] font-bold text-[#212b36] md:text-[24px] md:leading-[34px] lg:text-[26px] lg:leading-[36px] xl:text-[32px] xl:leading-[44px]">
+                <h1 className="ff-georgia text-[18px] leading-[28px] font-bold text-[#212b36] md:text-[24px] md:leading-[34px] lg:text-[30px] lg:leading-[40px] xl:text-[34px] xl:leading-[46px]">
                   {product.name}
                 </h1>
 
-                <p className="mt-2 text-[14px] leading-[22px] font-bold text-[#212b36]">
+                <p className="mt-2 text-[14px] leading-[22px] font-bold text-[#212b36] lg:text-[16px] lg:leading-[25px]">
                   {product.subtitle}
                 </p>
 
                 {/* Price Row */}
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <span className="text-[24px] leading-[36px] font-bold text-[#159758] lg:text-[28px] lg:leading-[40px]">
+                  <span className="text-[24px] leading-[36px] font-bold text-[#159758] lg:text-[32px] lg:leading-[42px]">
                     ৳{selectedVariant.price.toLocaleString("en-US")}
                   </span>
-                  <span className="text-[12px] leading-[18px] text-[#919eab] line-through lg:text-[16px] lg:leading-[24px]">
+                  <span className="text-[12px] leading-[18px] text-[#919eab] line-through lg:text-[18px] lg:leading-[26px]">
                     ৳{selectedVariant.originalPrice.toLocaleString("en-US")}
                   </span>
                   {savings > 0 && (
-                    <span className="rounded-md bg-[#00ab5529] px-2 py-0.5 text-[12px] leading-[18px] font-bold text-[#007b55]">
+                    <span className="rounded-md bg-[#00ab5529] px-2 py-0.5 text-[12px] leading-[18px] font-bold text-[#007b55] lg:px-2.5 lg:py-1 lg:text-[13px]">
                       Save ৳{savings.toLocaleString("en-US")}
                     </span>
                   )}
@@ -324,7 +324,7 @@ export function SingleProductCheckout({
 
                 {/* Select Size */}
                 <div className="mt-5">
-                  <h2 className="text-[14px] font-semibold text-[#212b36]">
+                  <h2 className="text-[14px] font-semibold text-[#212b36] lg:text-[15px]">
                     Select Size
                   </h2>
                   <div
@@ -343,7 +343,7 @@ export function SingleProductCheckout({
                           aria-checked={isSelected}
                           disabled={outOfStock}
                           onClick={() => setSelectedVariantId(variant.id)}
-                          className={`relative h-8 min-w-[74px] rounded-lg border px-[18px] text-[12px] font-bold transition-all ${
+                          className={`relative h-8 min-w-[74px] rounded-lg border px-[18px] text-[12px] font-bold transition-all lg:h-9 lg:text-[13px] ${
                             outOfStock
                               ? "cursor-not-allowed border-[#ff4842]/30 bg-[#ff4842]/10 text-[#b71d18] opacity-75"
                               : isSelected
@@ -366,7 +366,7 @@ export function SingleProductCheckout({
 
                 {/* Quantity Stepper */}
                 <div className="mt-4 flex h-[50px] items-center justify-between rounded-lg border border-[rgba(145,158,171,0.32)] bg-white px-4 lg:h-[54px]">
-                  <span className="text-[14px] font-semibold text-[#212b36]">
+                  <span className="text-[14px] font-semibold text-[#212b36] lg:text-[15px]">
                     Quantity
                   </span>
                   <div className="flex items-center gap-2">
@@ -379,7 +379,7 @@ export function SingleProductCheckout({
                     >
                       −
                     </button>
-                    <span className="w-7 text-center text-[15px] font-bold text-[#159758]">
+                    <span className="w-7 text-center text-[15px] font-bold text-[#159758] lg:text-[16px]">
                       {quantity}
                     </span>
                     <button
@@ -433,7 +433,7 @@ export function SingleProductCheckout({
                 <button
                   type="submit"
                   disabled={isSubmitting || !selectedVariant.inStock}
-                  className="shadow-lp-button btn-shake mt-8 hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[32px] bg-[#159758] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70 lg:inline-flex"
+                  className="shadow-lp-button btn-shake mt-8 hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[32px] bg-[#159758] px-6 text-[16px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70 lg:inline-flex lg:text-[17px]"
                 >
                   <ShoppingBagIcon className="h-5 w-5" />
                   <span>

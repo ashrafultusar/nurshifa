@@ -141,10 +141,10 @@ export function DeliveryManager({
         onSubmit={handleCreate}
         className="rounded-xl border border-[#dfe3e8] bg-white p-5"
       >
-        <h2 className="text-[16px] font-bold text-[#212b36]">
+        <h2 className="text-[18px] font-bold text-[#212b36]">
           Add Delivery Zone
         </h2>
-        <p className="mt-0.5 text-[12px] text-[#637381]">
+        <p className="mt-0.5 text-[13.5px] text-[#637381]">
           Active zones update live on the checkout page and server-side order pricing.
         </p>
 
@@ -155,7 +155,7 @@ export function DeliveryManager({
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
             placeholder="Zone name (e.g. Express Dhaka)"
-            className="h-10 rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none sm:col-span-2"
+            className="h-11 rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none sm:col-span-2"
           />
           <input
             type="number"
@@ -164,7 +164,7 @@ export function DeliveryManager({
             value={newCharge}
             onChange={(e) => setNewCharge(e.target.value)}
             placeholder="Charge (৳)"
-            className="h-10 rounded-lg border border-[#dfe3e8] px-3 text-[13px] font-semibold text-[#159758] focus:border-[#159758] focus:outline-none"
+            className="h-11 rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] font-semibold text-[#159758] focus:border-[#159758] focus:outline-none"
           />
           <div className="flex gap-2">
             <input
@@ -172,12 +172,12 @@ export function DeliveryManager({
               value={newDays}
               onChange={(e) => setNewDays(e.target.value)}
               placeholder="1-2 Days"
-              className="h-10 w-full rounded-lg border border-[#dfe3e8] px-3 text-[13px] text-[#212b36] focus:border-[#159758] focus:outline-none"
+              className="h-11 w-full rounded-lg border border-[#dfe3e8] px-3.5 text-[14.5px] text-[#212b36] focus:border-[#159758] focus:outline-none"
             />
             <button
               type="submit"
               disabled={creating}
-              className="h-10 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-4 text-[13px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
+              className="h-11 shrink-0 cursor-pointer rounded-lg bg-[#159758] px-4 text-[14px] font-bold text-white hover:bg-[#007b55] disabled:opacity-60"
             >
               {creating ? "Adding..." : "+ Add"}
             </button>
@@ -188,13 +188,13 @@ export function DeliveryManager({
       {/* Existing Delivery Zones */}
       <div className="overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
         <div className="border-b border-[#dfe3e8] px-5 py-4">
-          <h2 className="text-[16px] font-bold text-[#212b36]">
+          <h2 className="text-[18px] font-bold text-[#212b36]">
             Delivery Charge Zones ({deliveryAreas.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead className="bg-[#f4f6f8] text-[#637381]">
+          <table className="w-full text-left text-[14.5px]">
+            <thead className="bg-[#f4f6f8] text-[13px] text-[#637381]">
               <tr>
                 <th className="px-5 py-3 font-semibold">Zone Label</th>
                 <th className="px-5 py-3 font-semibold">Charge (৳)</th>

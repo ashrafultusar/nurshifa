@@ -40,16 +40,16 @@ export function OrderSummaryCard({
               />
             </div>
             <div className="min-w-0">
-              <p className="line-clamp-2 text-[14px] leading-[20px] font-semibold text-[#212b36]">
+              <p className="line-clamp-2 text-[14px] leading-[20px] font-semibold text-[#212b36] lg:text-[15px] lg:leading-[22px]">
                 {productName}
               </p>
-              <p className="mt-0.5 text-[12px] leading-[18px] font-medium text-[#159758]">
+              <p className="mt-0.5 text-[12px] leading-[18px] font-medium text-[#159758] lg:text-[13px]">
                 {variant.label} | {quantity}x
               </p>
             </div>
           </div>
 
-          <span className="shrink-0 text-[14px] leading-[20px] font-semibold text-[#212b36]">
+          <span className="shrink-0 text-[14px] leading-[20px] font-semibold text-[#212b36] lg:text-[15px]">
             {formatTk(subtotal)}
           </span>
         </div>
@@ -57,14 +57,14 @@ export function OrderSummaryCard({
         {/* Breakdown */}
         <div className="mt-4 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[#919eab]">Subtotal</span>
-            <span className="text-[14px] font-semibold text-[#212b36]">
+            <span className="text-[12px] text-[#919eab] lg:text-[13px]">Subtotal</span>
+            <span className="text-[14px] font-semibold text-[#212b36] lg:text-[15px]">
               {formatTk(subtotal)}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[#919eab]">Delivery Charge</span>
-            <span className="text-[14px] font-semibold text-[#212b36]">
+            <span className="text-[12px] text-[#919eab] lg:text-[13px]">Delivery Charge</span>
+            <span className="text-[14px] font-semibold text-[#212b36] lg:text-[15px]">
               {formatTk(deliveryCharge)}
             </span>
           </div>
@@ -72,8 +72,8 @@ export function OrderSummaryCard({
 
         {/* Total */}
         <div className="mt-3 flex items-center justify-between border-t border-[#dfe3e8] pt-3">
-          <span className="text-[12px] text-[#919eab]">Total Price</span>
-          <span className="text-[16px] font-semibold text-[#159758]">
+          <span className="text-[12px] text-[#919eab] lg:text-[13px]">Total Price</span>
+          <span className="text-[16px] font-semibold text-[#159758] lg:text-[18px]">
             {formatTk(totalPrice)}
           </span>
         </div>
@@ -82,7 +82,7 @@ export function OrderSummaryCard({
       {/* Privacy Disclaimer */}
       <p
         id="privacy-notice"
-        className="mt-3.5 text-[12px] leading-[18px] text-[#637381]"
+        className="mt-3.5 text-[12px] leading-[18px] text-[#637381] lg:text-[13px] lg:leading-[20px]"
       >
         Your personal data will be used to process your order, support your
         experience throughout this website, and for other purposes described in
