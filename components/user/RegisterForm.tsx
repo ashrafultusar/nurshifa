@@ -3,20 +3,30 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { registerUserAction } from "@/action/auth.actions";
+import type { UserRole } from "@/types/next-auth";
 import { BrandLogo, MailOutlineIcon, UserInputIcon } from "./Icons";
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  brandName?: string;
+  logoUrl?: string;
+  createdByEmail?: string | null;
+}
+
+export function RegisterForm({
+  brandName = "Nurshifa",
+  logoUrl = "",
+  createdByEmail,
+}: RegisterFormProps) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole>("admin");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showInvite, setShowInvite] = useState(false);
-  const [inviteCode, setInviteCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const checks = {
@@ -30,6 +40,7 @@ export function RegisterForm() {
     e.preventDefault();
     if (isLoading) return;
     setError(null);
+    setSuccessMsg(null);
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
@@ -42,33 +53,28 @@ export function RegisterForm() {
         name: name.trim(),
         email: email.trim(),
         password,
-        inviteCode: showInvite ? inviteCode.trim() : "",
+        role,
       });
 
-      if (!data.ok) {
-        setError(data.error ?? "Registration failed.");
+      if (!data.ok || !data.user) {
+        setError(data.error ?? "Account creation failed.");
         return;
       }
 
-      const signInRes = await signIn("credentials", {
-        email: email.trim(),
-        password,
-        redirect: false,
-      });
+      setSuccessMsg(
+        `${data.user.role.toUpperCase()} account created for ${data.user.email}! Returning to dashboard...`
+      );
+      setName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
 
-      if (signInRes?.error) {
-        router.push("/login?registered=1");
-        return;
-      }
-
-      if (data.user?.role === "admin") {
-        router.push("/my-nursshifa-dashboard");
-      } else {
-        router.push("/");
-      }
-      router.refresh();
+      window.setTimeout(() => {
+        router.push("/my-nursshifa-dashboard?tab=security");
+        router.refresh();
+      }, 900);
     } catch {
-      setError("Unable to complete registration. Please try again.");
+      setError("Unable to create account. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -77,19 +83,20 @@ export function RegisterForm() {
   return (
     <div className="w-full max-w-[460px] rounded-2xl border border-[#dfe3e8] bg-white p-6 shadow-lp-card sm:p-8">
       <div className="flex flex-col items-center text-center">
-        <Link href="/" aria-label="Nurshifa Storefront">
-          <BrandLogo size="md" />
+        <Link href="/my-nursshifa-dashboard?tab=security" aria-label={brandName}>
+          <BrandLogo size="md" brandName={brandName} logoUrl={logoUrl} />
         </Link>
         <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#00ab551f] px-3 py-1 text-[11px] font-bold tracking-wide text-[#007b55] uppercase">
           <span className="h-1.5 w-1.5 rounded-full bg-[#159758]" />
-          Role-Based Registration
+          Admin-Only Account Registration
         </div>
         <h1 className="ff-georgia mt-3 text-[24px] font-bold text-[#212b36]">
-          Create your account
+          Add New Admin Account
         </h1>
         <p className="mt-1 text-[13px] text-[#637381]">
-          Standard accounts get customer access; admins require an invite code
-          or dashboard approval.
+          {createdByEmail
+            ? `Signed in as ${createdByEmail} • Create a new Admin or Staff account`
+            : "Create a new Admin or Staff account"}
         </p>
       </div>
 
@@ -99,6 +106,15 @@ export function RegisterForm() {
           className="mt-5 rounded-xl border border-[#ff4842]/30 bg-[#ff4842]/10 px-3.5 py-2.5 text-[13px] font-medium text-[#b71d18]"
         >
           {error}
+        </div>
+      )}
+
+      {successMsg && (
+        <div
+          role="status"
+          className="mt-5 rounded-xl border border-[#159758]/30 bg-[#00ab551f] px-3.5 py-2.5 text-[13px] font-semibold text-[#007b55]"
+        >
+          {successMsg}
         </div>
       )}
 
@@ -118,7 +134,7 @@ export function RegisterForm() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="আপনার নাম লিখুন"
+              placeholder="e.g. Tariq Hasan"
               className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-[#919eab] focus:outline-none"
             />
           </div>
@@ -140,10 +156,28 @@ export function RegisterForm() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="admin@nurshifa.com"
               className="h-full w-full bg-transparent text-[14px] text-[#212b36] placeholder:text-[#919eab] focus:outline-none"
             />
           </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-role"
+            className="block text-[13px] font-semibold text-[#212b36]"
+          >
+            Account Role
+          </label>
+          <select
+            id="reg-role"
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            className="mt-1.5 h-11 w-full rounded-lg border border-[#dfe3e8] bg-white px-3.5 text-[14px] font-semibold text-[#212b36] focus:border-[#159758] focus:ring-4 focus:ring-[#159758]/12 focus:outline-none"
+          >
+            <option value="admin">Admin (Full Dashboard Access)</option>
+            <option value="user">User (Standard Account)</option>
+          </select>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -192,16 +226,16 @@ export function RegisterForm() {
 
         <div className="flex items-center justify-between text-[11px]">
           <div className="flex flex-wrap gap-2">
-            <span className={checks.length ? "text-[#159758] font-semibold" : "text-[#919eab]"}>
+            <span className={checks.length ? "font-semibold text-[#159758]" : "text-[#919eab]"}>
               • 8+ chars
             </span>
-            <span className={checks.upper ? "text-[#159758] font-semibold" : "text-[#919eab]"}>
+            <span className={checks.upper ? "font-semibold text-[#159758]" : "text-[#919eab]"}>
               • Uppercase
             </span>
-            <span className={checks.lower ? "text-[#159758] font-semibold" : "text-[#919eab]"}>
+            <span className={checks.lower ? "font-semibold text-[#159758]" : "text-[#919eab]"}>
               • Lowercase
             </span>
-            <span className={checks.number ? "text-[#159758] font-semibold" : "text-[#919eab]"}>
+            <span className={checks.number ? "font-semibold text-[#159758]" : "text-[#919eab]"}>
               • Number
             </span>
           </div>
@@ -214,45 +248,24 @@ export function RegisterForm() {
           </button>
         </div>
 
-        {/* Optional Admin Invite Code */}
-        <div className="rounded-xl border border-[#dfe3e8] bg-[#f9fafb] p-3">
-          <button
-            type="button"
-            onClick={() => setShowInvite((v) => !v)}
-            className="flex w-full cursor-pointer items-center justify-between text-[12px] font-semibold text-[#212b36]"
-          >
-            <span>Registering as Admin Staff? (Optional)</span>
-            <span className="text-[#159758]">{showInvite ? "Hide" : "+ Invite Code"}</span>
-          </button>
-          {showInvite && (
-            <input
-              type="text"
-              value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value)}
-              placeholder="Enter Admin Invite Code"
-              className="mt-2.5 h-10 w-full rounded-lg border border-[#dfe3e8] bg-white px-3 text-[13px] text-[#212b36] placeholder:text-[#919eab] focus:border-[#159758] focus:outline-none"
-            />
-          )}
-        </div>
-
         <button
           type="submit"
           disabled={isLoading}
           className="shadow-lp-button h-11 w-full cursor-pointer rounded-full bg-[#159758] text-[15px] font-bold text-white transition-colors hover:bg-[#007b55] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isLoading ? "Creating account..." : "Create Account"}
+          {isLoading ? "Creating account..." : "+ Create Admin Account"}
         </button>
       </form>
 
       <div className="mt-5 flex items-center justify-between border-t border-[#f4f6f8] pt-4 text-[13px]">
-        <Link href="/" className="font-medium text-[#637381] hover:text-[#212b36]">
-          ← Back to Store
-        </Link>
         <Link
-          href="/login"
+          href="/my-nursshifa-dashboard?tab=security"
           className="font-semibold text-[#159758] hover:underline"
         >
-          Already registered? Sign In →
+          ← Back to Admin Dashboard
+        </Link>
+        <Link href="/" className="font-medium text-[#637381] hover:text-[#212b36]">
+          Storefront ↗
         </Link>
       </div>
     </div>

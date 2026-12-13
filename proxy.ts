@@ -42,8 +42,11 @@ export const proxy = auth((req) => {
     return applySecurityHeaders(NextResponse.next());
   }
 
-  // Protect Admin Dashboard pages
-  if (pathname.startsWith("/my-nursshifa-dashboard")) {
+  // Protect Admin Dashboard & /register page (strictly Admin-only)
+  if (
+    pathname.startsWith("/my-nursshifa-dashboard") ||
+    pathname === "/register"
+  ) {
     if (!isAuthenticated) {
       const loginUrl = new URL("/login", req.nextUrl.origin);
       loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
@@ -54,14 +57,19 @@ export const proxy = auth((req) => {
       forbiddenUrl.searchParams.set("error", "AccessDenied");
       return applySecurityHeaders(NextResponse.redirect(forbiddenUrl));
     }
+    return applySecurityHeaders(NextResponse.next());
   }
 
-  // Redirect already-authenticated admins away from auth pages
-  if ((pathname === "/login" || pathname === "/register") && isAdmin) {
+  // Redirect already-authenticated admins away from /login
+  if (pathname === "/login" && isAdmin) {
+    const requestedCallback = req.nextUrl.searchParams.get("callbackUrl") || "";
+    const safeTarget =
+      requestedCallback.startsWith("/my-nursshifa-dashboard") ||
+      requestedCallback === "/register"
+        ? requestedCallback
+        : "/my-nursshifa-dashboard";
     return applySecurityHeaders(
-      NextResponse.redirect(
-        new URL("/my-nursshifa-dashboard", req.nextUrl.origin)
-      )
+      NextResponse.redirect(new URL(safeTarget, req.nextUrl.origin))
     );
   }
 

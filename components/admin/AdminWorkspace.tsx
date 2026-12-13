@@ -39,9 +39,10 @@ interface AdminWorkspaceProps {
     email: string;
     role: string;
   };
+  initialTab?: AdminTab;
 }
 
-type AdminTab =
+export type AdminTab =
   | "overview"
   | "orders"
   | "product"
@@ -54,9 +55,10 @@ type AdminTab =
 export function AdminWorkspace({
   initialData,
   currentAdmin,
+  initialTab = "overview",
 }: AdminWorkspaceProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [data, setData] = useState<AdminSnapshot>(initialData);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { updateUserAccessAction } from "@/action/user.actions";
 import type { SafeUser, SecurityAuditLog } from "@/db/store";
 import type { UserRole } from "@/types/next-auth";
@@ -89,6 +90,25 @@ export function SecurityCenter({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Add New Admin Account (Navigates to Admin-Only /register Page) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe3e8] bg-white p-5">
+        <div>
+          <h2 className="text-[16px] font-bold text-[#212b36]">
+            Add New Admin Account
+          </h2>
+          <p className="text-[12px] text-[#637381]">
+            Public registration is locked — only existing Admins can open{" "}
+            <code className="font-semibold text-[#159758]">/register</code> to create new Admin accounts.
+          </p>
+        </div>
+        <Link
+          href="/register"
+          className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#159758] px-4 text-[13px] font-bold text-white transition-colors hover:bg-[#007b55]"
+        >
+          + Add Admin Account
+        </Link>
       </div>
 
       {/* User & Role Access Control */}
