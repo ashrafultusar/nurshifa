@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { updateSiteProfileAction } from "@/action/settings.actions";
 import { uploadImagesDirectToCloudinary } from "@/lib/client-upload";
+import { shouldSkipNextImageOptimization } from "@/lib/image-seo";
 import type { AdminSettingsConfig } from "@/db/store";
 import { BrandLogo } from "@/components/user/Icons";
 
@@ -248,10 +249,14 @@ export function SiteProfileManager({
             {logoUrl.trim() ? (
               <Image
                 src={logoUrl.trim()}
-                alt={brandName || "Store Logo"}
+                alt={`${brandName || "Nurshifa"} Logo`}
                 width={180}
                 height={48}
-                unoptimized={logoUrl.toLowerCase().endsWith(".svg")}
+                sizes="180px"
+                quality={85}
+                loading="eager"
+                decoding="async"
+                unoptimized={shouldSkipNextImageOptimization(logoUrl.trim())}
                 className="h-11 w-auto max-w-[180px] object-contain"
               />
             ) : (

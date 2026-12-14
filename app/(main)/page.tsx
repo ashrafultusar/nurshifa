@@ -2,24 +2,22 @@ import React from "react";
 import type { Metadata } from "next";
 import { SINGLE_PRODUCT } from "@/data/product";
 import {
+  buildProductImageAlt,
+  extractAllProductSeoImages,
+  toAbsoluteImageUrl,
+} from "@/lib/image-seo";
+import {
   getCachedSeoStorefront,
   getCachedStorefrontData,
 } from "@/lib/queries";
 import { LandingFooter } from "@/components/user/LandingFooter";
 import { LandingHeader } from "@/components/user/LandingHeader";
+import { ProductDescriptionCard } from "@/components/user/ProductDescriptionCard";
 import { SingleProductCheckout } from "@/components/user/SingleProductCheckout";
 
 const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
-
-function toAbsoluteUrl(pathOrUrl: string): string {
-  if (!pathOrUrl) return `${siteUrl}/images/primal-gold.webp`;
-  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
-    return pathOrUrl;
-  }
-  return `${siteUrl}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -28,7 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
     const description =
       product.seoDescription || product.description || product.subtitle;
     const gallery = product.images?.length ? product.images : [product.image];
-    const absoluteImages = gallery.map(toAbsoluteUrl);
+    const absoluteImages = gallery.map((img) =>
+      toAbsoluteImageUrl(img, siteUrl)
+    );
 
     return {
       title: { absolute: title },
@@ -58,11 +58,11 @@ export async function generateMetadata(): Promise<Metadata> {
         siteName: siteConfig.brandName,
         title,
         description,
-        images: absoluteImages.map((imgUrl) => ({
+        images: absoluteImages.map((imgUrl, idx) => ({
           url: imgUrl,
           width: 1024,
           height: 1024,
-          alt: product.name,
+          alt: buildProductImageAlt(product.name, idx, absoluteImages.length),
         })),
       },
       twitter: {
@@ -89,7 +89,17 @@ export default async function HomePage() {
 
   const productImages = (
     product.images?.length ? product.images : [product.image]
-  ).map(toAbsoluteUrl);
+  ).map((img) => toAbsoluteImageUrl(img, siteUrl));
+
+  const allSeoImageObjects = extractAllProductSeoImages(product).map(
+    (img, idx, list) => ({
+      "@type": "ImageObject",
+      url: toAbsoluteImageUrl(img, siteUrl),
+      contentUrl: toAbsoluteImageUrl(img, siteUrl),
+      caption: buildProductImageAlt(product.name, idx, list.length),
+      representativeOfPage: idx === 0,
+    })
+  );
 
   const sameAsUrls = (siteConfig.socials ?? [])
     .map((s) => s.href?.trim())
@@ -123,6 +133,10 @@ export default async function HomePage() {
     })),
   ];
 
+  const absoluteLogoUrl = siteConfig.logoUrl
+    ? toAbsoluteImageUrl(siteConfig.logoUrl, siteUrl)
+    : "";
+
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -130,7 +144,15 @@ export default async function HomePage() {
     name: siteConfig.brandName,
     description: siteConfig.tagline,
     url: siteUrl,
-    ...(siteConfig.logoUrl ? { logo: toAbsoluteUrl(siteConfig.logoUrl) } : {}),
+    ...(absoluteLogoUrl
+      ? {
+          logo: {
+            "@type": "ImageObject",
+            url: absoluteLogoUrl,
+            caption: `${siteConfig.brandName} Logo`,
+          },
+        }
+      : {}),
     email: siteConfig.email,
     telephone: siteConfig.hotlineDisplay,
     contactPoint: contactPoints,
@@ -151,6 +173,20 @@ export default async function HomePage() {
     url: siteUrl,
     inLanguage: "bn-BD",
     publisher: { "@id": `${siteUrl}/#organization` },
+  };
+
+  const webpageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${siteUrl}/#webpage`,
+    url: siteUrl,
+    name: product.seoTitle || product.name,
+    description:
+      product.seoDescription || product.description || product.subtitle,
+    inLanguage: "bn-BD",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    primaryImageOfPage: allSeoImageObjects[0],
+    associatedMedia: allSeoImageObjects,
   };
 
   const breadcrumbSchema = {
@@ -244,6 +280,7 @@ export default async function HomePage() {
   const structuredData = [
     organizationSchema,
     websiteSchema,
+    webpageSchema,
     breadcrumbSchema,
     productSchema,
     ...(faqSchema.mainEntity.length > 0 ? [faqSchema] : []),
@@ -263,6 +300,17 @@ export default async function HomePage() {
         deliveryAreas={deliveryAreas}
         trackingConfig={trackingConfig}
         siteConfig={siteConfig}
+        descriptionSlot={
+          <ProductDescriptionCard
+            productName={product.name}
+            description={product.description}
+            highlights={product.highlights}
+            howToUse={product.howToUse}
+            richDescription={product.richDescription}
+            deliveryAreas={deliveryAreas}
+            siteConfig={siteConfig}
+          />
+        }
       />
       <LandingFooter siteConfig={siteConfig} />
     </>

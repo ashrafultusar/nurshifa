@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import Image from "next/image";
+import {
+  buildProductImageAlt,
+  DEFAULT_IMAGE_BLUR_DATA_URL,
+  shouldSkipNextImageOptimization,
+} from "@/lib/image-seo";
 
 interface ProductShowcaseProps {
   image: string;
@@ -9,7 +14,7 @@ interface ProductShowcaseProps {
   name: string;
 }
 
-export function ProductShowcase({
+export const ProductShowcase = memo(function ProductShowcase({
   image,
   images,
   name,
@@ -18,18 +23,26 @@ export function ProductShowcase({
   const [activeIndex, setActiveIndex] = useState(0);
   const safeIndex = activeIndex < gallery.length ? activeIndex : 0;
   const activeSrc = gallery[safeIndex] ?? image;
+  const isHeroPrimary = safeIndex === 0;
+  const mainAlt = buildProductImageAlt(name, safeIndex, gallery.length);
 
   return (
-    <div className="order-1 mx-auto w-full max-w-[390px] px-4 pt-3 sm:max-w-[460px] sm:px-0 md:max-w-[500px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[536px] lg:p-0">
+    <figure className="order-1 mx-auto w-full max-w-[390px] px-4 pt-3 sm:max-w-[460px] sm:px-0 md:max-w-[500px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[536px] lg:p-0">
       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#dfe3e8] bg-white shadow-sm lg:shadow-lp-card">
         <Image
           src={activeSrc}
-          alt={name}
+          alt={mainAlt}
+          title={mainAlt}
           fill
-          loading="eager"
-          fetchPriority="high"
-          unoptimized={activeSrc.startsWith("http://")}
-          sizes="(max-width: 639px) 390px, (max-width: 1023px) 500px, 536px"
+          preload={isHeroPrimary}
+          loading={isHeroPrimary ? undefined : "eager"}
+          fetchPriority={isHeroPrimary ? "high" : "auto"}
+          decoding={isHeroPrimary ? "sync" : "async"}
+          quality={85}
+          placeholder="blur"
+          blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
+          unoptimized={shouldSkipNextImageOptimization(activeSrc)}
+          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 500px, 536px"
           className="object-contain transition-opacity duration-200"
         />
 
@@ -67,12 +80,14 @@ export function ProductShowcase({
         <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
           {gallery.map((src, idx) => {
             const isActive = idx === safeIndex;
+            const thumbAlt = buildProductImageAlt(name, idx, gallery.length);
             return (
               <button
                 key={`${src}-${idx}`}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                aria-label={`View image ${idx + 1}`}
+                aria-label={`View image ${idx + 1}: ${thumbAlt}`}
+                aria-current={isActive ? "true" : undefined}
                 className={`relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-white transition-all ${
                   isActive
                     ? "border-[#159758] ring-2 ring-[#159758]/20"
@@ -81,9 +96,14 @@ export function ProductShowcase({
               >
                 <Image
                   src={src}
-                  alt={`${name} thumbnail ${idx + 1}`}
+                  alt={thumbAlt}
                   fill
-                  unoptimized={src.startsWith("http://")}
+                  loading="lazy"
+                  decoding="async"
+                  quality={70}
+                  placeholder="blur"
+                  blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
+                  unoptimized={shouldSkipNextImageOptimization(src)}
                   sizes="64px"
                   className="object-contain p-0.5"
                 />
@@ -92,6 +112,8 @@ export function ProductShowcase({
           })}
         </div>
       )}
-    </div>
+
+      <figcaption className="sr-only">{mainAlt}</figcaption>
+    </figure>
   );
-}
+});

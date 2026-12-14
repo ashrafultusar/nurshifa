@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { placeOrderAction } from "@/action/order.actions";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   DeliveryArea,
   ProductVariant,
   SingleProduct,
   SITE_CONFIG,
 } from "@/data/product";
-import type { PublicTrackingConfig, SiteProfileConfig } from "@/db/store";
+import type { OrderRecord, PublicTrackingConfig, SiteProfileConfig } from "@/db/store";
 import {
   CustomerFormErrors,
   CustomerFormValues,
@@ -25,7 +24,6 @@ import {
 import { buildTelHref, buildWhatsAppHref } from "@/lib/validation";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { OrderSuccessModal, SubmittedOrder } from "./OrderSuccessModal";
-import { ProductDescriptionCard } from "./ProductDescriptionCard";
 import { ProductShowcase } from "./ProductShowcase";
 import { TrackingScripts, trackStorefrontEvent } from "./TrackingScripts";
 
@@ -34,6 +32,7 @@ interface SingleProductCheckoutProps {
   deliveryAreas: DeliveryArea[];
   trackingConfig?: PublicTrackingConfig;
   siteConfig?: SiteProfileConfig;
+  descriptionSlot?: React.ReactNode;
 }
 
 export function SingleProductCheckout({
@@ -41,6 +40,7 @@ export function SingleProductCheckout({
   deliveryAreas,
   trackingConfig,
   siteConfig,
+  descriptionSlot,
 }: SingleProductCheckoutProps) {
   const defaultVariant =
     product.variants.find((v) => v.inStock) ?? product.variants[0];
@@ -69,6 +69,15 @@ export function SingleProductCheckout({
   );
   const deviceTokenRef = useRef<string>("");
   const initiatedCheckoutRef = useRef(false);
+  const warmedOrderApiRef = useRef(false);
+
+  const warmOrderEndpoint = useCallback(() => {
+    if (warmedOrderApiRef.current) return;
+    warmedOrderApiRef.current = true;
+    void fetch("/api/orders", { method: "HEAD", cache: "no-store" }).catch(
+      () => {}
+    );
+  }, []);
 
   const convertBanglaDigits = (raw: string): string =>
     raw.replace(/[০-৯]/g, (ch) =>
@@ -171,30 +180,52 @@ export function SingleProductCheckout({
   const subtotal = selectedVariant.price * quantity;
   const totalPrice = subtotal + selectedArea.charge;
 
-  const handleFieldChange = (
-    field: keyof CustomerFormValues,
-    value: string
-  ) => {
-    if (!initiatedCheckoutRef.current && field !== "website" && value.trim()) {
-      initiatedCheckoutRef.current = true;
-      trackStorefrontEvent("InitiateCheckout", {
-        contentName: product.name,
-        variant: selectedVariant.label,
-        value: totalPrice,
-        quantity,
-      });
-    }
-    setFormValues((prev) => ({ ...prev, [field]: value }));
-    setSubmitError(null);
-    setMobileValidationMsg(null);
-    if (
-      field !== "customerNote" &&
-      field !== "website" &&
-      errors[field]
-    ) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
-  };
+  const checkoutTrackRef = useRef({
+    contentName: product.name,
+    variant: selectedVariant.label,
+    value: totalPrice,
+    quantity,
+  });
+
+  useEffect(() => {
+    checkoutTrackRef.current = {
+      contentName: product.name,
+      variant: selectedVariant.label,
+      value: totalPrice,
+      quantity,
+    };
+  }, [product.name, selectedVariant.label, totalPrice, quantity]);
+
+  const handleFieldChange = useCallback(
+    (field: keyof CustomerFormValues, value: string) => {
+      warmOrderEndpoint();
+      if (!initiatedCheckoutRef.current && field !== "website" && value.trim()) {
+        initiatedCheckoutRef.current = true;
+        trackStorefrontEvent("InitiateCheckout", checkoutTrackRef.current);
+      }
+      setFormValues((prev) => ({ ...prev, [field]: value }));
+      setSubmitError(null);
+      setMobileValidationMsg(null);
+      if (field !== "customerNote" && field !== "website") {
+        setErrors((prev) =>
+          prev[field] ? { ...prev, [field]: undefined } : prev
+        );
+      }
+    },
+    [warmOrderEndpoint]
+  );
+
+  const handleCloseSuccessModal = useCallback(() => {
+    setSubmittedOrder(null);
+    setFormValues({
+      fullName: "",
+      phone: "",
+      address: "",
+      customerNote: "",
+      website: "",
+    });
+    setQuantity(1);
+  }, []);
 
   const submitCheckout = async () => {
     if (isSubmitting) return;
@@ -237,21 +268,31 @@ export function SingleProductCheckout({
     setMobileValidationMsg(null);
 
     try {
-      const data = await placeOrderAction({
-        customerName: formValues.fullName.trim(),
-        phone: cleanPhone,
-        address: formValues.address.trim(),
-        notes: formValues.customerNote.trim(),
-        variantId: selectedVariant.id,
-        quantity,
-        deliveryAreaId: selectedArea.id,
-        website: formValues.website ?? "",
-        deviceToken: resolveClientDeviceToken(),
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: formValues.fullName.trim(),
+          phone: cleanPhone,
+          address: formValues.address.trim(),
+          notes: formValues.customerNote.trim(),
+          variantId: selectedVariant.id,
+          quantity,
+          deliveryAreaId: selectedArea.id,
+          website: formValues.website ?? "",
+          deviceToken: resolveClientDeviceToken(),
+        }),
       });
 
-      if (!data.ok || !data.order) {
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        order?: OrderRecord;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.ok || !data.order) {
         const errText =
-          data.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।";
+          data?.error ?? "অর্ডার সাবমিট করা যায়নি, আবার চেষ্টা করুন।";
         setSubmitError(errText);
         setMobileValidationMsg(errText);
         focusCustomerInfoSection("order-submit-error", false);
@@ -312,6 +353,7 @@ export function SingleProductCheckout({
             <form
               id="order-form"
               noValidate
+              onFocus={warmOrderEndpoint}
               onSubmit={handleSubmit}
               className="flex flex-col gap-7 md:flex-row md:gap-7"
             >
@@ -494,16 +536,8 @@ export function SingleProductCheckout({
           </section>
         </div>
 
-        {/* Full-Width Product Description Below */}
-        <ProductDescriptionCard
-          productName={product.name}
-          description={product.description}
-          highlights={product.highlights}
-          howToUse={product.howToUse}
-          richDescription={product.richDescription}
-          deliveryAreas={deliveryAreas}
-          siteConfig={siteConfig}
-        />
+        {/* Full-Width Product Description Below (Server-Rendered Slot) */}
+        {descriptionSlot}
       </div>
 
       {/* Mobile Sticky Bottom Checkout Bar */}
@@ -578,25 +612,17 @@ export function SingleProductCheckout({
         )}
       </a>
 
-      {/* Order Confirmation Modal */}
-      <OrderSuccessModal
-        order={submittedOrder}
-        hotlineHref={hotlineHref}
-        whatsappHref={whatsappHref}
-        successTitle={siteConfig?.orderSuccessTitle}
-        successSubtitle={siteConfig?.orderSuccessSubtitle}
-        onClose={() => {
-          setSubmittedOrder(null);
-          setFormValues({
-            fullName: "",
-            phone: "",
-            address: "",
-            customerNote: "",
-            website: "",
-          });
-          setQuantity(1);
-        }}
-      />
+      {/* Order Confirmation Modal (Lazy-loaded on demand) */}
+      {submittedOrder && (
+        <OrderSuccessModal
+          order={submittedOrder}
+          hotlineHref={hotlineHref}
+          whatsappHref={whatsappHref}
+          successTitle={siteConfig?.orderSuccessTitle}
+          successSubtitle={siteConfig?.orderSuccessSubtitle}
+          onClose={handleCloseSuccessModal}
+        />
+      )}
     </main>
   );
 }

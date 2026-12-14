@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   ProductComparisonRow,
   ProductIngredientRow,
@@ -8,6 +9,11 @@ import {
 } from "@/data/product";
 import { ProductDescriptionCard } from "@/components/user/ProductDescriptionCard";
 import { uploadImagesDirectToCloudinary } from "@/lib/client-upload";
+import {
+  buildDescriptionImageAlt,
+  DEFAULT_IMAGE_BLUR_DATA_URL,
+  shouldSkipNextImageOptimization,
+} from "@/lib/image-seo";
 import { buildRichHtmlFromStructured } from "@/lib/rich-description";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 
@@ -261,8 +267,8 @@ export function RichDescriptionEditor({
       }
       const htmlImgs = res.urls
         .map(
-          (url) =>
-            `<img class="max-w-full h-auto rounded-md my-2" src="${url}" alt="${shortProductTitle}" />`
+          (url, idx) =>
+            `<img class="max-w-full h-auto rounded-md my-2" src="${url}" alt="${shortProductTitle} — বিস্তারিত ছবি ${idx + 1}" loading="lazy" decoding="async" />`
         )
         .join("<p></p>");
       insertHtmlSnippet(htmlImgs);
@@ -602,12 +608,23 @@ export function RichDescriptionEditor({
                     key={`${imgUrl}-${idx}`}
                     className="overflow-hidden rounded-lg border border-[#dfe3e8] bg-[#f9fafb] p-2"
                   >
-                    <div className="flex h-36 items-center justify-center overflow-hidden rounded bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                    <div className="relative h-36 w-full overflow-hidden rounded bg-white">
+                      <Image
                         src={imgUrl}
-                        alt={`Description ${idx + 1}`}
-                        className="max-h-full max-w-full object-contain"
+                        alt={buildDescriptionImageAlt(
+                          draft.descriptionImageTitle,
+                          productName,
+                          idx
+                        )}
+                        fill
+                        loading="lazy"
+                        decoding="async"
+                        quality={75}
+                        placeholder="blur"
+                        blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
+                        sizes="(max-width: 640px) 100vw, 320px"
+                        unoptimized={shouldSkipNextImageOptimization(imgUrl)}
+                        className="object-contain p-1"
                       />
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-1">

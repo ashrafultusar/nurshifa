@@ -1,6 +1,10 @@
-import React from "react";
+import React, { memo } from "react";
 import Image from "next/image";
 import { ProductVariant } from "@/data/product";
+import {
+  DEFAULT_IMAGE_BLUR_DATA_URL,
+  shouldSkipNextImageOptimization,
+} from "@/lib/image-seo";
 
 interface OrderSummaryCardProps {
   productName: string;
@@ -15,7 +19,7 @@ function formatTk(amount: number): string {
   return `৳${amount.toLocaleString("en-US")}`;
 }
 
-export function OrderSummaryCard({
+export const OrderSummaryCard = memo(function OrderSummaryCard({
   productName,
   productImage,
   variant,
@@ -35,9 +39,15 @@ export function OrderSummaryCard({
             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] border border-[#dfe3e8] bg-white">
               <Image
                 src={productImage}
-                alt={productName}
+                alt={`${productName} — ${variant.label}`}
                 fill
                 sizes="48px"
+                quality={75}
+                loading="eager"
+                decoding="async"
+                placeholder="blur"
+                blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
+                unoptimized={shouldSkipNextImageOptimization(productImage)}
                 className="object-contain p-0.5"
               />
             </div>
@@ -105,4 +115,4 @@ export function OrderSummaryCard({
       </p>
     </div>
   );
-}
+});

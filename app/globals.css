@@ -243,3 +243,8 @@ body {
   border-radius: 0.375rem;
   margin: 0.5rem 0;
 }
+
+.cv-auto-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 420px;
+}
