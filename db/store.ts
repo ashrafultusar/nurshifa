@@ -161,6 +161,13 @@ async function ensureSeeded(): Promise<void> {
   await connectMongo();
   if (!seedPromise) {
     seedPromise = (async () => {
+      const alreadySeeded = await SiteSettingsModel.exists({
+        settingsId: "global",
+      });
+      if (alreadySeeded) {
+        return;
+      }
+
       const [userCount, productCount, deliveryCount, settingsCount] =
         await Promise.all([
           UserModel.countDocuments(),
@@ -502,7 +509,7 @@ function mapAuditLog(doc: IAuditLogDoc): SecurityAuditLog {
 export async function appendAuditLog(
   entry: Omit<SecurityAuditLog, "id" | "createdAt">
 ): Promise<SecurityAuditLog> {
-  await ensureSeeded();
+  await connectMongo();
   const created = await AuditLogModel.create({
     logId: `log-${crypto.randomUUID().slice(0, 8)}`,
     ...entry,
@@ -588,47 +595,111 @@ export async function getAdminSettings(): Promise<AdminSettingsConfig> {
   return mapSettings(doc);
 }
 
-export async function getPublicTrackingConfig(): Promise<PublicTrackingConfig> {
-  const s = await getAdminSettings();
+export interface CheckoutValidationSnapshot {
+  productName: string;
+  variants: ProductVariant[];
+  deliveryAreas: DeliveryArea[];
+  settings: AdminSettingsConfig;
+}
+
+export async function getCheckoutValidationSnapshot(): Promise<CheckoutValidationSnapshot> {
+  await ensureSeeded();
+  const [productDoc, areaDocs, settingsDoc] = await Promise.all([
+    ProductModel.findOne()
+      .select({ name: 1, variants: 1 })
+      .lean<Pick<IProductDoc, "name" | "variants"> | null>(),
+    DeliveryAreaModel.find({ isActive: true })
+      .select({ areaId: 1, label: 1, charge: 1, estimatedDays: 1, sortOrder: 1, isActive: 1 })
+      .sort({ sortOrder: 1, createdAt: 1 })
+      .lean<IDeliveryAreaDoc[]>(),
+    SiteSettingsModel.findOne({ settingsId: "global" })
+      .select({
+        fakeOrderGuardEnabled: 1,
+        oneOrderPerDevice24h: 1,
+        cooldownMinutes: 1,
+        maxOrdersPer24h: 1,
+        blockRepeatedDigits: 1,
+        blockedPhones: 1,
+        blockedIpHashes: 1,
+        hotlineDisplay: 1,
+        metaPixelId: 1,
+        metaPixelEnabled: 1,
+        metaCapiToken: 1,
+        metaTestEventCode: 1,
+      })
+      .lean<ISiteSettingsDoc | null>(),
+  ]);
+
   return {
-    metaPixelId: s.metaPixelId,
-    metaPixelEnabled: s.metaPixelEnabled,
-    gtmId: s.gtmId,
-    gtmEnabled: s.gtmEnabled,
+    productName: productDoc?.name ?? SINGLE_PRODUCT.name,
+    variants: productDoc?.variants?.length
+      ? productDoc.variants.map((v) => ({
+          id: v.id,
+          label: v.label,
+          weightText: v.weightText,
+          price: v.price,
+          originalPrice: v.originalPrice,
+          inStock: v.inStock,
+        }))
+      : SINGLE_PRODUCT.variants,
+    deliveryAreas:
+      areaDocs.length > 0 ? areaDocs.map(mapDeliveryArea) : DELIVERY_AREAS,
+    settings: mapSettings(settingsDoc),
   };
 }
 
-export async function getPublicSiteProfile(): Promise<SiteProfileConfig> {
+export async function getPublicStorefrontSettings(): Promise<{
+  trackingConfig: PublicTrackingConfig;
+  siteConfig: SiteProfileConfig;
+}> {
   const s = await getAdminSettings();
   return {
-    brandName: s.brandName,
-    logoUrl: s.logoUrl,
-    tagline: s.tagline,
-    hotlineDisplay: s.hotlineDisplay,
-    hotlineHref: s.hotlineHref,
-    callNowNumber: s.callNowNumber ?? "",
-    whatsappNumber: s.whatsappNumber ?? "",
-    whatsappMessage: s.whatsappMessage ?? "",
-    floatingSupportMode: s.floatingSupportMode ?? "whatsapp",
-    headerOrderLabel: s.headerOrderLabel ?? "Order Now",
-    checkoutButtonLabel: s.checkoutButtonLabel ?? "অর্ডার কনফার্ম করুন",
-    callButtonLabel: s.callButtonLabel ?? "Call Now",
-    whatsappButtonLabel: s.whatsappButtonLabel ?? "WhatsApp",
-    contactPromptText:
-      s.contactPromptText ?? "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন",
-    privacyNoticeText: s.privacyNoticeText ?? "",
-    orderSuccessTitle: s.orderSuccessTitle ?? "",
-    orderSuccessSubtitle: s.orderSuccessSubtitle ?? "",
-    telesalesNumbers: s.telesalesNumbers,
-    email: s.email,
-    address: s.address,
-    addressHref: s.addressHref,
-    copyright: s.copyright,
-    trustSignals: s.trustSignals,
-    quickLinks: s.quickLinks,
-    supportLinks: s.supportLinks,
-    socials: s.socials,
+    trackingConfig: {
+      metaPixelId: s.metaPixelId,
+      metaPixelEnabled: s.metaPixelEnabled,
+      gtmId: s.gtmId,
+      gtmEnabled: s.gtmEnabled,
+    },
+    siteConfig: {
+      brandName: s.brandName,
+      logoUrl: s.logoUrl,
+      tagline: s.tagline,
+      hotlineDisplay: s.hotlineDisplay,
+      hotlineHref: s.hotlineHref,
+      callNowNumber: s.callNowNumber ?? "",
+      whatsappNumber: s.whatsappNumber ?? "",
+      whatsappMessage: s.whatsappMessage ?? "",
+      floatingSupportMode: s.floatingSupportMode ?? "whatsapp",
+      headerOrderLabel: s.headerOrderLabel ?? "Order Now",
+      checkoutButtonLabel: s.checkoutButtonLabel ?? "অর্ডার কনফার্ম করুন",
+      callButtonLabel: s.callButtonLabel ?? "Call Now",
+      whatsappButtonLabel: s.whatsappButtonLabel ?? "WhatsApp",
+      contactPromptText:
+        s.contactPromptText ?? "সরাসরি কথা বলে অর্ডার করতে যোগাযোগ করুন",
+      privacyNoticeText: s.privacyNoticeText ?? "",
+      orderSuccessTitle: s.orderSuccessTitle ?? "",
+      orderSuccessSubtitle: s.orderSuccessSubtitle ?? "",
+      telesalesNumbers: s.telesalesNumbers,
+      email: s.email,
+      address: s.address,
+      addressHref: s.addressHref,
+      copyright: s.copyright,
+      trustSignals: s.trustSignals,
+      quickLinks: s.quickLinks,
+      supportLinks: s.supportLinks,
+      socials: s.socials,
+    },
   };
+}
+
+export async function getPublicTrackingConfig(): Promise<PublicTrackingConfig> {
+  const { trackingConfig } = await getPublicStorefrontSettings();
+  return trackingConfig;
+}
+
+export async function getPublicSiteProfile(): Promise<SiteProfileConfig> {
+  const { siteConfig } = await getPublicStorefrontSettings();
+  return siteConfig;
 }
 
 export async function updateSiteProfile(
@@ -735,7 +806,7 @@ export async function recordBlockedOrderAttempt(input: {
   detail: string;
   ipHash: string;
 }): Promise<void> {
-  await ensureSeeded();
+  await connectMongo();
   await Promise.all([
     BlockedOrderAttemptModel.create({
       attemptId: `blk-${crypto.randomUUID().slice(0, 8)}`,
@@ -762,7 +833,7 @@ export async function countRecentOrdersForGuard(params: {
   count24h: number;
   deviceOrderCount24h: number;
 }> {
-  await ensureSeeded();
+  await connectMongo();
   const now = Date.now();
   const cooldownMs = params.cooldownMinutes * 60 * 1000;
   const last24hMs = 24 * 60 * 60 * 1000;
@@ -783,12 +854,14 @@ export async function countRecentOrdersForGuard(params: {
     deviceMatchOr.push({ clientIpHash: params.ipHash });
   }
 
-  // Single lightweight query replaces 3 separate count/exists roundtrips
+  // Single indexed query with tight projection & limit
   const hits = await OrderModel.find({
     $or: deviceMatchOr,
     status: { $ne: "Cancelled" },
     createdAt: { $gte: lookbackDate },
   })
+    .sort({ createdAt: -1 })
+    .limit(50)
     .select({ createdAt: 1, normalizedPhone: 1, clientIpHash: 1 })
     .lean<
       Array<{
@@ -1132,7 +1205,7 @@ export async function createOrder(input: {
   total: number;
   skipAuditLog?: boolean;
 }): Promise<OrderRecord> {
-  await ensureSeeded();
+  await connectMongo();
   const timeSuffix = String(1000 + (Math.floor(Date.now() / 1000) % 9000));
   const orderId = `ORD-${timeSuffix}-${crypto.randomUUID().slice(0, 3).toUpperCase()}`;
 

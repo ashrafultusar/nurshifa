@@ -6,6 +6,11 @@ import { updateProductAction } from "@/action/product.actions";
 import { SINGLE_PRODUCT, SingleProduct } from "@/data/product";
 import { uploadImagesDirectToCloudinary } from "@/lib/client-upload";
 import {
+  buildProductImageAlt,
+  DEFAULT_IMAGE_BLUR_DATA_URL,
+  shouldSkipNextImageOptimization,
+} from "@/lib/image-seo";
+import {
   buildRichDescriptionPayload,
   RichDescriptionDraft,
   RichDescriptionEditor,
@@ -287,10 +292,15 @@ export function ProductEditor({
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#dfe3e8] bg-white">
             <Image
               src={images[0] || product.image}
-              alt={product.name}
+              alt={buildProductImageAlt(name || product.name, 0, images.length)}
               fill
               loading="eager"
+              decoding="async"
+              quality={75}
               sizes="64px"
+              unoptimized={shouldSkipNextImageOptimization(
+                images[0] || product.image
+              )}
               className="object-contain p-0.5"
             />
           </div>
@@ -396,14 +406,19 @@ export function ProductEditor({
               <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[#f4f6f8] bg-white">
                 <Image
                   src={imgUrl}
-                  alt={`Product image ${idx + 1}`}
+                  alt={buildProductImageAlt(
+                    name || product.name,
+                    idx,
+                    images.length
+                  )}
                   fill
                   loading={idx === 0 ? "eager" : "lazy"}
-                  sizes="160px"
-                  unoptimized={
-                    !imgUrl.startsWith("/") &&
-                    !imgUrl.startsWith("https://res.cloudinary.com")
-                  }
+                  decoding="async"
+                  quality={75}
+                  placeholder="blur"
+                  blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
+                  sizes="(max-width: 640px) 45vw, 180px"
+                  unoptimized={shouldSkipNextImageOptimization(imgUrl)}
                   className="object-contain p-1"
                 />
                 {idx === 0 && (

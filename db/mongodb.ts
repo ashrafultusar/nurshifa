@@ -33,6 +33,9 @@ export async function connectMongo(): Promise<typeof mongoose> {
       dbName: "nurshifa",
       bufferCommands: false,
       serverSelectionTimeoutMS: 8000,
+      socketTimeoutMS: 10000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
     });
   }
 

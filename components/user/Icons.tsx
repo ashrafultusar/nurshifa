@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { shouldSkipNextImageOptimization } from "@/lib/image-seo";
 
 export function BrandLogo({
   size = "md",
@@ -20,16 +21,21 @@ export function BrandLogo({
         : size === "sm"
           ? "h-8 max-w-[155px]"
           : "h-10 max-w-[190px]";
+    const imgSizes =
+      size === "lg" ? "220px" : size === "sm" ? "155px" : "190px";
 
     return (
       <span className="inline-flex items-center select-none">
         <Image
           src={cleanLogoUrl}
-          alt={cleanBrand}
+          alt={`${cleanBrand} Logo`}
           width={220}
           height={64}
+          sizes={imgSizes}
+          quality={85}
           loading={size !== "lg" ? "eager" : "lazy"}
-          unoptimized={cleanLogoUrl.toLowerCase().endsWith(".svg")}
+          decoding="async"
+          unoptimized={shouldSkipNextImageOptimization(cleanLogoUrl)}
           className={`${imgSizeClass} w-auto object-contain object-left`}
         />
       </span>

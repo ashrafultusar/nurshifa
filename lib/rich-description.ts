@@ -54,9 +54,13 @@ export function buildRichHtmlFromStructured(input: {
         `<h3><strong>${escapeHtml(rich.descriptionImageTitle.trim())}</strong></h3>`
       );
     }
-    for (const imgUrl of descImgs) {
+    for (let idx = 0; idx < descImgs.length; idx += 1) {
+      const imgUrl = descImgs[idx];
+      const baseAlt = rich.descriptionImageTitle?.replace(/[:\-]+$/g, "").trim()
+        ? `${shortProductTitle} — ${rich.descriptionImageTitle.replace(/[:\-]+$/g, "").trim()} (${idx + 1})`
+        : `${shortProductTitle} — বিস্তারিত ছবি ${idx + 1}`;
       chunks.push(
-        `<img class="max-w-full h-auto rounded-md my-2" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(rich.descriptionImageTitle || shortProductTitle)}" />`
+        `<img class="max-w-full h-auto rounded-md my-2" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(baseAlt)}" loading="lazy" decoding="async" />`
       );
     }
   }

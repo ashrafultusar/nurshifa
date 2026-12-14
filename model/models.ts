@@ -256,6 +256,12 @@ const OrderSchema = new Schema<IOrderDoc>(
   { timestamps: true }
 );
 
+OrderSchema.index({ createdAt: -1 });
+OrderSchema.index({ normalizedPhone: 1, createdAt: -1 });
+OrderSchema.index({ deviceHash: 1, createdAt: -1 });
+OrderSchema.index({ clientDeviceTokenHash: 1, createdAt: -1 });
+OrderSchema.index({ clientIpHash: 1, createdAt: -1 });
+
 const BlockedOrderAttemptSchema = new Schema<IBlockedOrderAttemptDoc>(
   {
     attemptId: { type: String, required: true, unique: true },

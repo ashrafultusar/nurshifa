@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { memo } from "react";
 import {
   NotePencilIcon,
   PhoneOutlineIcon,
@@ -28,7 +28,7 @@ interface CustomerInfoFormProps {
   onChange: (field: keyof CustomerFormValues, value: string) => void;
 }
 
-export function CustomerInfoForm({
+export const CustomerInfoForm = memo(function CustomerInfoForm({
   values,
   errors,
   onChange,
@@ -192,4 +192,4 @@ export function CustomerInfoForm({
       </div>
     </div>
   );
-}
+});

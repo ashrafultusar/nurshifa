@@ -5,14 +5,16 @@ import { DELIVERY_AREAS, DeliveryArea, SingleProduct } from "@/data/product";
 import {
   AdminNavCounts,
   AdminSettingsConfig,
+  CheckoutValidationSnapshot,
   getAdminBlockedAttempts,
   getAdminNavCounts,
   getAdminOrdersList,
   getAdminSecurityData,
   getAdminSettings,
+  getCheckoutValidationSnapshot,
   getDeliveryAreas,
   getPublicSiteProfile,
-  getPublicTrackingConfig,
+  getPublicStorefrontSettings,
   getSingleProduct,
   getStoreSnapshot,
   PublicTrackingConfig,
@@ -37,7 +39,11 @@ export async function getCachedSeoStorefront() {
     getSingleProduct(),
     getPublicSiteProfile(),
   ]);
-  return { product, siteConfig };
+  return {
+    product,
+    siteConfig,
+    lastModified: new Date().toISOString(),
+  };
 }
 
 /**
@@ -50,12 +56,11 @@ export async function getCachedStorefrontData(): Promise<StorefrontPayload> {
   cacheTag("storefront", "seo");
   cacheLife("hours");
 
-  const [product, deliveryAreas, trackingConfig, siteConfig] =
+  const [product, deliveryAreas, { trackingConfig, siteConfig }] =
     await Promise.all([
       getSingleProduct(),
       getDeliveryAreas(true),
-      getPublicTrackingConfig(),
-      getPublicSiteProfile(),
+      getPublicStorefrontSettings(),
     ]);
 
   return {
@@ -79,16 +84,25 @@ export async function getCachedGuardSettings(): Promise<AdminSettingsConfig> {
 }
 
 /**
+ * Ultra-lightweight cached checkout validation payload (no rich HTML or footer copy).
+ */
+export async function getCachedCheckoutValidationData(): Promise<CheckoutValidationSnapshot> {
+  "use cache";
+  cacheTag("storefront", "settings");
+  cacheLife("hours");
+  return getCheckoutValidationSnapshot();
+}
+
+/**
  * Uncached live storefront query (used only when dynamic request-time bypass is needed).
  */
 export async function getLiveStorefrontData(): Promise<StorefrontPayload> {
   await connection();
-  const [product, deliveryAreas, trackingConfig, siteConfig] =
+  const [product, deliveryAreas, { trackingConfig, siteConfig }] =
     await Promise.all([
       getSingleProduct(),
       getDeliveryAreas(true),
-      getPublicTrackingConfig(),
-      getPublicSiteProfile(),
+      getPublicStorefrontSettings(),
     ]);
 
   return {

@@ -124,6 +124,19 @@ export function sanitizeRichHtml(input: string, maxLength = 50000): string {
       keptAttrs.push(`src="${escapeAttr(src)}"`);
       const alt = extractAttr(rawAttrs, "alt");
       keptAttrs.push(`alt="${escapeAttr(alt ?? "Product description image")}"`);
+      const title = extractAttr(rawAttrs, "title");
+      if (title) {
+        keptAttrs.push(`title="${escapeAttr(title)}"`);
+      }
+      const width = extractAttr(rawAttrs, "width");
+      const height = extractAttr(rawAttrs, "height");
+      if (width && /^\d+$/.test(width)) {
+        keptAttrs.push(`width="${width}"`);
+      }
+      if (height && /^\d+$/.test(height)) {
+        keptAttrs.push(`height="${height}"`);
+      }
+      keptAttrs.push(`loading="lazy"`, `decoding="async"`);
     } else if (tag === "td" || tag === "th") {
       const colspan = extractAttr(rawAttrs, "colspan");
       const rowspan = extractAttr(rawAttrs, "rowspan");
