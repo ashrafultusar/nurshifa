@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { updateUserAccessAction } from "@/action/user.actions";
 import type { SafeUser, SecurityAuditLog } from "@/db/store";
+import { formatDashboardDateTime } from "@/lib/date";
 import type { UserRole } from "@/types/next-auth";
 
 interface SecurityCenterProps {
@@ -171,7 +172,7 @@ export function SecurityCenter({
                     </td>
                     <td className="px-5 py-3.5 text-[12px] text-[#637381]">
                       {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleString("en-US")
+                        ? formatDashboardDateTime(user.lastLoginAt)
                         : "Never"}
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -259,7 +260,7 @@ export function SecurityCenter({
                   </td>
                   <td className="px-5 py-3 text-[#637381]">{log.detail}</td>
                   <td className="px-5 py-3 text-right text-[#919eab]">
-                    {new Date(log.createdAt).toLocaleString("en-US")}
+                    {formatDashboardDateTime(log.createdAt)}
                   </td>
                 </tr>
               ))}

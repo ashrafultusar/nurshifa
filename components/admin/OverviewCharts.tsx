@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { BlockedOrderAttemptRecord, OrderRecord, OrderStatus } from "@/db/store";
+import { getStoreDayKey, getStoreShortDayLabel, parseDateValue } from "@/lib/date";
 
 interface OverviewChartsProps {
   orders: OrderRecord[];
@@ -22,31 +23,6 @@ const STATUS_META: Array<{
   { status: "Cancelled", color: "#f43f5e", bgClass: "bg-rose-500" },
 ];
 
-function formatDayKey(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function formatShortLabel(d: Date): string {
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  return `${months[d.getMonth()]} ${d.getDate()}`;
-}
-
 export function OverviewCharts({
   orders,
   blockedAttempts,
@@ -56,12 +32,12 @@ export function OverviewCharts({
   const [hoveredDayIdx, setHoveredDayIdx] = useState<number | null>(null);
   const [hoveredStatus, setHoveredStatus] = useState<OrderStatus | null>(null);
 
-  // Graph 1: 7-Day Revenue & Orders Trend (deterministic from order timestamps)
+  // Graph 1: 7-Day Revenue & Orders Trend (deterministic from order timestamps in Asia/Dhaka)
   const dailyTrend = useMemo(() => {
     const parsedOrders = orders
       .map((o) => {
-        const dt = new Date(o.createdAt);
-        return Number.isNaN(dt.getTime()) ? null : { ...o, dt };
+        const dt = parseDateValue(o.createdAt);
+        return dt ? { ...o, dt } : null;
       })
       .filter((x): x is OrderRecord & { dt: Date } => x !== null);
 
@@ -71,7 +47,6 @@ export function OverviewCharts({
         anchorTime = item.dt.getTime();
       }
     }
-    const anchorDate = new Date(anchorTime);
 
     const days: Array<{
       key: string;
@@ -80,12 +55,12 @@ export function OverviewCharts({
       ordersCount: number;
     }> = [];
 
+    const DAY_MS = 24 * 60 * 60 * 1000;
     for (let offset = 6; offset >= 0; offset -= 1) {
-      const d = new Date(anchorDate);
-      d.setDate(d.getDate() - offset);
+      const d = new Date(anchorTime - offset * DAY_MS);
       days.push({
-        key: formatDayKey(d),
-        label: formatShortLabel(d),
+        key: getStoreDayKey(d),
+        label: getStoreShortDayLabel(d),
         revenue: 0,
         ordersCount: 0,
       });
@@ -93,7 +68,7 @@ export function OverviewCharts({
 
     const dayMap = new Map(days.map((item) => [item.key, item]));
     for (const item of parsedOrders) {
-      const bucket = dayMap.get(formatDayKey(item.dt));
+      const bucket = dayMap.get(getStoreDayKey(item.dt));
       if (!bucket) continue;
       bucket.ordersCount += 1;
       if (item.status !== "Cancelled") {
