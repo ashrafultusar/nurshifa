@@ -12,6 +12,7 @@ import type {
   SecurityAuditLog,
 } from "@/db/store";
 import { PhoneOutlineIcon } from "@/components/user/Icons";
+import { formatDashboardDateTime } from "@/lib/date";
 import { buildTelHref } from "@/lib/validation";
 import { useAdminShell } from "./AdminShell";
 import { DeliveryManager } from "./DeliveryManager";
@@ -168,8 +169,11 @@ export function OverviewRouteView({
             <tbody className="divide-y divide-[#dfe3e8]">
               {orders.slice(0, 5).map((order) => (
                 <tr key={order.id} className="hover:bg-[#f9fafb]">
-                  <td className="px-5 py-3.5 font-bold text-[#212b36]">
-                    {order.id}
+                  <td className="px-5 py-3.5">
+                    <div className="font-bold text-[#212b36]">{order.id}</div>
+                    <div className="text-[12px] text-[#919eab]">
+                      {formatDashboardDateTime(order.createdAt)}
+                    </div>
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="font-medium text-[#212b36]">

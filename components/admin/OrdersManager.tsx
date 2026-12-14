@@ -7,6 +7,7 @@ import {
 } from "@/action/order.actions";
 import type { OrderRecord, OrderStatus } from "@/db/store";
 import { PhoneOutlineIcon } from "@/components/user/Icons";
+import { formatDashboardDateTime, getStoreDayKey } from "@/lib/date";
 import { buildTelHref } from "@/lib/validation";
 
 interface OrdersManagerProps {
@@ -131,7 +132,7 @@ export function OrdersManager({
       o.deliveryArea,
       String(o.total),
       o.status,
-      o.createdAt,
+      formatDashboardDateTime(o.createdAt),
     ]);
     const csv = [headers, ...rows]
       .map((row) =>
@@ -143,7 +144,7 @@ export function OrdersManager({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `nurshifa-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `nurshifa-orders-${getStoreDayKey(new Date())}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     onNotify(`Exported ${filteredOrders.length} orders to CSV`);
@@ -222,7 +223,7 @@ export function OrdersManager({
                     <td className="px-4 py-3.5 align-top">
                       <div className="font-bold text-[#212b36]">{order.id}</div>
                       <div className="text-[12.5px] text-[#919eab]">
-                        {order.createdAt}
+                        {formatDashboardDateTime(order.createdAt)}
                       </div>
                     </td>
                     <td className="px-4 py-3.5 align-top">
@@ -319,7 +320,7 @@ export function OrdersManager({
                   Order {selectedOrder.id}
                 </h3>
                 <p className="text-[12px] text-[#637381]">
-                  {selectedOrder.createdAt}
+                  {formatDashboardDateTime(selectedOrder.createdAt)}
                 </p>
               </div>
               <span

@@ -9,6 +9,7 @@ import type {
   AdminSettingsConfig,
   BlockedOrderAttemptRecord,
 } from "@/db/store";
+import { formatDashboardDateTime } from "@/lib/date";
 
 interface FakeGuardManagerProps {
   settings: AdminSettingsConfig;
@@ -303,7 +304,7 @@ export function FakeGuardManager({
                     </td>
                     <td className="px-5 py-3 text-[#637381]">{item.detail}</td>
                     <td className="px-5 py-3 text-right text-[#919eab]">
-                      {new Date(item.createdAt).toLocaleString("en-US")}
+                      {formatDashboardDateTime(item.createdAt)}
                     </td>
                   </tr>
                 ))
