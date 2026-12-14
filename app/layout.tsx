@@ -6,7 +6,7 @@ import "./globals.css";
 const balooDa2 = Baloo_Da_2({
   variable: "--font-baloo-da-2",
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: true,
 });
@@ -86,7 +86,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${balooDa2.variable} ${balooDa2.className} h-full antialiased`}
     >
       <head>
-        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
       <body className="min-h-full flex flex-col bg-[#f1f9f3] text-[#212b36]">

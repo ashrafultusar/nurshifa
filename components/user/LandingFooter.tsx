@@ -27,7 +27,7 @@ export function LandingFooter({ siteConfig }: LandingFooterProps) {
   const whatsappHref = buildWhatsAppHref(whatsappDisplay, cfg.whatsappMessage);
 
   return (
-    <footer className="w-full border-t border-[rgba(145,158,171,0.24)] bg-white">
+    <footer className="cv-auto-footer w-full border-t border-[rgba(145,158,171,0.24)] bg-white">
       <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-8 sm:px-6 lg:px-20 lg:pt-14 lg:pb-10">
         <div className="flex flex-col gap-9 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
           {/* Brand & Socials */}

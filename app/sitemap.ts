@@ -1,4 +1,8 @@
 import type { MetadataRoute } from "next";
+import {
+  extractAllProductSeoImages,
+  toAbsoluteImageUrl,
+} from "@/lib/image-seo";
 import { getCachedSeoStorefront } from "@/lib/queries";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -7,18 +11,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ).replace(/\/$/, "");
 
   try {
-    const { product } = await getCachedSeoStorefront();
-    const gallery = product.images?.length ? product.images : [product.image];
-    const absoluteImages = gallery.map((img) =>
-      img.startsWith("http://") || img.startsWith("https://")
-        ? img
-        : `${siteUrl}${img.startsWith("/") ? "" : "/"}${img}`
+    const { product, lastModified } = await getCachedSeoStorefront();
+    const absoluteImages = extractAllProductSeoImages(product).map((img) =>
+      toAbsoluteImageUrl(img, siteUrl)
     );
 
     return [
       {
         url: siteUrl,
-        lastModified: new Date(),
+        lastModified,
         changeFrequency: "daily",
         priority: 1.0,
         images: absoluteImages,
@@ -28,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
       {
         url: siteUrl,
-        lastModified: new Date(),
         changeFrequency: "daily",
         priority: 1.0,
       },

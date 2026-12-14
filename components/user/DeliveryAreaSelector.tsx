@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { memo } from "react";
 import { DeliveryArea } from "@/data/product";
 import { CheckBadgeIcon, PinInputIcon } from "./Icons";
 
@@ -10,7 +10,7 @@ interface DeliveryAreaSelectorProps {
   onSelect: (id: DeliveryArea["id"]) => void;
 }
 
-export function DeliveryAreaSelector({
+export const DeliveryAreaSelector = memo(function DeliveryAreaSelector({
   areas,
   selectedAreaId,
   onSelect,
@@ -78,4 +78,4 @@ export function DeliveryAreaSelector({
       </div>
     </div>
   );
-}
+});
