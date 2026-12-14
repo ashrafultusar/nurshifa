@@ -27,8 +27,8 @@ export const ProductShowcase = memo(function ProductShowcase({
   const mainAlt = buildProductImageAlt(name, safeIndex, gallery.length);
 
   return (
-    <figure className="order-1 mx-auto w-full max-w-[390px] px-4 pt-3 sm:max-w-[460px] sm:px-0 md:max-w-[500px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[536px] lg:p-0">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#dfe3e8] bg-white shadow-sm lg:shadow-lp-card">
+    <figure className="order-1 mx-auto w-full max-w-[390px] px-4 pt-3 sm:max-w-[460px] sm:px-0 md:max-w-[500px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:flex lg:h-full lg:max-w-none lg:flex-col lg:p-0">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#dfe3e8] bg-white shadow-sm lg:aspect-auto lg:min-h-[540px] lg:flex-1 lg:shadow-lp-card">
         <Image
           src={activeSrc}
           alt={mainAlt}
@@ -42,8 +42,8 @@ export const ProductShowcase = memo(function ProductShowcase({
           placeholder="blur"
           blurDataURL={DEFAULT_IMAGE_BLUR_DATA_URL}
           unoptimized={shouldSkipNextImageOptimization(activeSrc)}
-          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 500px, 536px"
-          className="object-contain transition-opacity duration-200"
+          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 500px, 720px"
+          className="object-contain transition-opacity duration-200 lg:object-cover lg:object-center"
         />
 
         {gallery.length > 1 && (
@@ -77,7 +77,7 @@ export const ProductShowcase = memo(function ProductShowcase({
 
       {/* Thumbnail strip (only rendered when multiple images exist) */}
       {gallery.length > 1 && (
-        <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+        <div className="mt-3 flex shrink-0 gap-2.5 overflow-x-auto pb-1">
           {gallery.map((src, idx) => {
             const isActive = idx === safeIndex;
             const thumbAlt = buildProductImageAlt(name, idx, gallery.length);

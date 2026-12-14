@@ -403,13 +403,10 @@ function mapOrder(doc: IOrderDoc): OrderRecord {
     subtotal: doc.subtotal,
     total: doc.total,
     status: doc.status,
-    createdAt: doc.createdAt.toLocaleString("en-US", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    createdAt: (doc.createdAt instanceof Date
+      ? doc.createdAt
+      : new Date(doc.createdAt)
+    ).toISOString(),
   };
 }
 

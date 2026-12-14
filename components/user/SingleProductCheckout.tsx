@@ -340,8 +340,8 @@ export function SingleProductCheckout({
     <main className="w-full flex-1 bg-[#f1f9f3]">
       {trackingConfig && <TrackingScripts config={trackingConfig} />}
       <div className="mx-auto max-w-[1440px] lg:pt-6 lg:pr-6 lg:pb-16 lg:pl-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(620px,3fr)] lg:items-start lg:gap-x-5">
-          {/* Left Column: Square Product Image / Gallery */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(620px,3fr)] lg:items-stretch lg:gap-x-5">
+          {/* Left Column: Product Image / Gallery */}
           <ProductShowcase
             image={product.image}
             images={product.images}
