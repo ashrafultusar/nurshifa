@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: SITE_CONFIG.brandName,
   title: {
-    default: SINGLE_PRODUCT.seoTitle ?? SINGLE_PRODUCT.name,
-    template: `%s | ${SITE_CONFIG.brandName}`,
-  },
+  default: "Nur Shifa - নূর শিফা",
+  template: `%s | Nur Shifa - নূর শিফা`,
+},q
   description: SINGLE_PRODUCT.seoDescription ?? SINGLE_PRODUCT.subtitle,
   keywords: SINGLE_PRODUCT.seoKeywords,
   authors: [{ name: SITE_CONFIG.brandName, url: siteUrl }],
