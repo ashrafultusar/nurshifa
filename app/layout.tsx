@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: {
   default: "Nur Shifa - নূর শিফা",
   template: `%s | Nur Shifa - নূর শিফা`,
-},q
+},
   description: SINGLE_PRODUCT.seoDescription ?? SINGLE_PRODUCT.subtitle,
   keywords: SINGLE_PRODUCT.seoKeywords,
   authors: [{ name: SITE_CONFIG.brandName, url: siteUrl }],
